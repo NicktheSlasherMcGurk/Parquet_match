@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Parquet Match — Che Cestista Sei?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+          colors: {
+            cream:   { 50: '#FAF6EE', 100: '#F3EBDC', 200: '#E5D8C0' },
+            parquet: { 400: '#D4A373', 500: '#C68B59', 700: '#8C5A32' },
+            hoop:    { 100: '#FFEDD5', 500: '#E85D04', 700: '#C2410C' },
+            arena:   { 700: '#1E293B', 800: '#141E33', 900: '#0F172A' },
+            trophy:  { 200: '#FDE68A', 500: '#D4AF37', 700: '#9A7B1C' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { --bg-cream: #FAF6EE; --ink-arena: #0F172A; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--ink-arena);
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(232, 93, 4, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(212, 175, 55, 0.11) 0%, transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(198, 139, 89, 0.10) 0%, transparent 46%);
+      min-height: 100vh;
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) { body { padding-bottom: 2rem; } }
+    .font-editorial { font-family: 'Fraunces', Georgia, serif; }
+    .font-marker { font-family: 'Caveat', cursive; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(34px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .animate-sheet-in { animation: sheetIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .dual-avatar-track { display: flex; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); width: 200%; }
+    .dual-avatar-slide { width: 50%; flex-shrink: 0; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F3EBDC; }
+    ::-webkit-scrollbar-thumb { background: #C68B59; border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-trophy-200 selection:text-arena-900">
+
+  <!-- HEADER STICKY -->
+  <header class="sticky top-0 z-40 bg-cream-50/92 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Logo -->
+      <button onclick="navigate('quiz')" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+        <span class="w-10 h-10 rounded-2xl bg-arena-900 text-hoop-500 flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition-transform border border-trophy-500/40">🏀</span>
+        <div class="leading-tight">
+          <div id="hdr-title" class="font-editorial font-bold text-base sm:text-lg text-arena-900 tracking-tight">Parquet Match</div>
+          <div id="hdr-subtitle" class="text-[10px] sm:text-xs font-bold text-hoop-700 tracking-wide uppercase">Che Cestista Sei?</div>
+        </div>
+      </button>
+
+      <!-- Navigazione Desktop -->
+      <nav class="hidden md:flex items-center gap-1 bg-cream-100/90 p-1 rounded-2xl border border-cream-200" id="desktop-nav"></nav>
+
+      <!-- Selettore Lingua Bicolore con Bandierine SVG -->
+      <div id="header-lang-switcher" class="shrink-0"></div>
+    </div>
+  </header>
+
+  <!-- CONTENITORE PRINCIPALE -->
+  <main id="app-root" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 min-h-[75vh]"></main>
+
+  <!-- FOOTER -->
+  <footer id="app-footer" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 border-t border-cream-200 mt-10 text-center text-xs text-arena-900/60"></footer>
+
+  <!-- BOTTOM NAVIGATION BAR (MOBILE - 3 SEZIONI) -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-cream-50/95 backdrop-blur-md border-t border-cream-200 safe-bottom shadow-[0_-4px_20px_rgba(15,23,42,0.08)]"></nav>
+
+  <!-- MODALE / BOTTOM SHEET DETTAGLIO CESTISTA -->
+  <div id="player-modal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-arena-900/65 backdrop-blur-sm p-0 md:p-6" onclick="closeModalOnBackdrop(event)">
+    <div id="player-modal-sheet" class="animate-sheet-in bg-cream-50 w-full md:max-w-3xl max-h-[92vh] md:max-h-[88vh] rounded-t-3xl md:rounded-3xl shadow-2xl border border-cream-200 flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-cream-200 bg-cream-100/80 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-hoop-500"></span>
+          <span id="modal-hdr-label" class="text-xs font-bold uppercase tracking-wider text-arena-900/70">Scheda Almanacco</span>
+        </div>
+        <button onclick="closePlayerModal()" class="w-9 h-9 rounded-full bg-cream-200/80 hover:bg-cream-200 flex items-center justify-center text-arena-900 font-bold transition-colors" aria-label="Chiudi">✕</button>
+      </div>
+      <div id="player-modal-content" class="overflow-y-auto p-5 sm:p-7 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BANDIERINE SVG NITIDE & DIZIONARIO I18N (IT / EN)
+    // =========================================================================
+    const FLAG_IT = `<svg viewBox="0 0 24 16" class="w-5 h-3.5 rounded-[2px] shadow-sm shrink-0" xmlns="http://www.w3.org/2000/svg"><rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#CE2B37"/></svg>`;
+    const FLAG_EN = `<svg viewBox="0 0 24 16" class="w-5 h-3.5 rounded-[2px] shadow-sm shrink-0" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="16" fill="#012169"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#FFFFFF" stroke-width="3.2"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#C8102E" stroke-width="1.6"/><path d="M12 0 V16 M0 8 H24" stroke="#FFFFFF" stroke-width="5"/><path d="M12 0 V16 M0 8 H24" stroke="#C8102E" stroke-width="2.8"/></svg>`;
+
+    const I18N = {
+      it: {
+        brand: 'Parquet Match',
+        subtitle: 'Che Cestista Sei?',
+        navQuiz: 'Quiz 6D', navAlmanac: 'Almanacco 80', navPolaroid: 'Studio Polaroid',
+        heroBadge: 'Almanacco Emotivo • 80 Cestisti',
+        heroTitle1: 'Leggenda, cult o bust?',
+        heroTitle2: 'Scopri chi sei sul parquet.',
+        heroDesc: 'Dalle icone immortali NBA ed Eurolega ai personaggi cult da spogliatoio, fino ai bust più leggendari del Draft. Fai il <strong>Quiz 6D</strong>, esplora gli <strong>80 profili</strong> e stampa la tua <strong>Polaroid da collezione</strong>.',
+        ctaStartQuiz: '⚡ Inizia il Quiz 6D', ctaAlmanac: '📖 Sfoglia 80 Profili', ctaPolaroid: '📸 Studio Polaroid',
+        dims: ['Genio / IQ', 'Clutch', 'Follia', 'Fisicità', 'Cuore', 'Showtime'],
+        cats: { all: 'Tutti (80)', legend: '🏆 Leggende (36)', cult: '🎭 Cult & Extra-Campo (24)', bust: '🤡 Bust & Meteore (20)' },
+        catBadge: { legend: '🏆 Leggenda', cult: '🎭 Cult', bust: '🤡 Bust' },
+        regions: { all: 'Tutte', USA: 'USA', Italia: 'Italia', Europa: 'Europa', Mondo: 'Mondo' },
+        sortLbl: 'Ordina:', sortOpts: { default: 'Almanacco', name: 'Nome A-Z', clutch: 'Più Clutch', follia: 'Più Follia', show: 'Più Showtime' },
+        almanacTitle: 'Almanacco — 80 Cestisti', almanacSub: '36 Leggende, 24 Cult & Extra-Campo, 20 Bust & Meteore.',
+        searchPh: '🔍 Cerca per nome, soprannome, ruolo, giocata o aneddoto...',
+        profilesCount: 'profili', noResults: 'Nessun cestista trovato', noResultsSub: 'Prova a cambiare filtri o ricerca.',
+        portraitLbl: 'Ritratto', playLbl: 'Giocata', cardLink: 'Scheda →',
+        quizQ: 'DOMANDA', quizOf: 'DI', back: '← Indietro', restart: 'Ricomincia',
+        matchTitle: '🏆 Il tuo Match #1 • Affinità', repeatQuiz: 'Ripeti il Quiz',
+        compareTitle: 'Confronto 6D: Tu vs', podiumTitle: 'Podio Top 3',
+        watchYt: '▶ Guarda su YouTube ↗', readAnecdotes: '📖 Leggi aneddoti',
+        ctaCreatePol: '📸 Crea la tua Polaroid da Collezione',
+        modalHdr: 'Scheda Almanacco', playBoxTitle: '🏀 Giocata Iconica', offCourtTitle: '🔥 Vita Extra-Campo',
+        anecdotesTitle: '📖 3 Aneddoti Autentici', profile6d: 'Profilo 6D', ctaModalPol: '📸 Crea Polaroid con',
+        polTitle: 'Studio Polaroid da Collezione', polSub: 'Solo la tua foto + il ritratto HD del cestista. Nessuna immagine della giocata. 100% locale.',
+        polStep1: '1. Scegli tra gli 80 cestisti', polRandom: '🎲 Sorprendimi', polSearchPh: 'Cerca nome o soprannome...',
+        polStep2: '2. Il tuo nome & Foto', polNamePh: 'Es. Marco, Giulia, Coach...',
+        polUpload: '📷 Carica foto', polChange: '📷 Cambia foto', polRemove: 'Rimuovi',
+        polFilter: 'Filtro Foto', polFilters: { original: 'Originale', vintage: 'Vintage', bw: 'B&N', warm: 'Caldo Arena' },
+        polZoom: 'Zoom / Inquadratura', polOrient: 'Formato', polVert: 'Verticale 4:5 (1080×1350)', polHoriz: 'Orizzontale 4:3 (1440×1080)',
+        polStep3: '3. Tema da Collezione', polStep4: '4. Verdetto Ironico & Lingua', polAutoVerdict: '✨ Auto',
+        polDownload: '⬇️ Scarica PNG HD', polShare: '📤 Condividi',
+        polEdition: 'EDIZIONE', polMatchLbl: 'MATCH', polYourPhoto: 'LA TUA FOTO',
+        footerLine1: '🏀 Parquet Match — Almanacco Emotivo di 80 Cestisti',
+        footerLine2: 'Leggende, cult & bust • Polaroid 100% locale sul dispositivo • Nessun dato inviato a server • Un\'idea di Nicola Cavani.'
+      },
+      en: {
+        brand: 'Court Match',
+        subtitle: 'Which Hoops Icon Are You?',
+        navQuiz: '6D Quiz', navAlmanac: 'Almanac 80', navPolaroid: 'Polaroid Studio',
+        heroBadge: 'Emotional Almanac • 80 Hoopers',
+        heroTitle1: 'Legend, cult hero or bust?',
+        heroTitle2: 'Find your hardwood twin.',
+        heroDesc: 'From immortal NBA & EuroLeague icons to locker-room cult heroes and legendary Draft busts. Take the <strong>6D Quiz</strong>, explore <strong>80 profiles</strong> and print your <strong>collectible Polaroid</strong>.',
+        ctaStartQuiz: '⚡ Start 6D Quiz', ctaAlmanac: '📖 Browse 80 Profiles', ctaPolaroid: '📸 Polaroid Studio',
+        dims: ['Basketball IQ', 'Clutch', 'Madness', 'Physicality', 'Heart', 'Showtime'],
+        cats: { all: 'All (80)', legend: '🏆 Legends (36)', cult: '🎭 Cult & Off-Court (24)', bust: '🤡 Busts & Meteors (20)' },
+        catBadge: { legend: '🏆 Legend', cult: '🎭 Cult', bust: '🤡 Bust' },
+        regions: { all: 'All', USA: 'USA', Italia: 'Italy', Europa: 'Europe', Mondo: 'World' },
+        sortLbl: 'Sort:', sortOpts: { default: 'Almanac', name: 'Name A-Z', clutch: 'Most Clutch', follia: 'Wildest', show: 'Most Showtime' },
+        almanacTitle: 'Almanac — 80 Hoopers', almanacSub: '36 Legends, 24 Cult & Off-Court, 20 Busts & Meteors.',
+        searchPh: '🔍 Search by name, nickname, role, play or anecdote...',
+        profilesCount: 'profiles', noResults: 'No player found', noResultsSub: 'Try changing filters or search query.',
+        portraitLbl: 'Portrait', playLbl: 'Highlight', cardLink: 'Profile →',
+        quizQ: 'QUESTION', quizOf: 'OF', back: '← Back', restart: 'Restart',
+        matchTitle: '🏆 Your #1 Match • Affinity', repeatQuiz: 'Retake Quiz',
+        compareTitle: '6D Comparison: You vs', podiumTitle: 'Top 3 Podium',
+        watchYt: '▶ Watch on YouTube ↗', readAnecdotes: '📖 Read anecdotes',
+        ctaCreatePol: '📸 Create Your Collectible Polaroid',
+        modalHdr: 'Almanac Profile', playBoxTitle: '🏀 Iconic Play', offCourtTitle: '🔥 Off-Court Life',
+        anecdotesTitle: '📖 3 Authentic Anecdotes', profile6d: '6D Profile', ctaModalPol: '📸 Create Polaroid with',
+        polTitle: 'Collectible Polaroid Studio', polSub: 'Only your photo + the HD player portrait. No play image. 100% local rendering.',
+        polStep1: '1. Pick from 80 hoopers', polRandom: '🎲 Surprise me', polSearchPh: 'Search name or nickname...',
+        polStep2: '2. Your Name & Photo', polNamePh: 'e.g. Alex, Sam, Coach...',
+        polUpload: '📷 Upload photo', polChange: '📷 Change photo', polRemove: 'Remove',
+        polFilter: 'Photo Filter', polFilters: { original: 'Original', vintage: 'Vintage', bw: 'B&W', warm: 'Arena Warm' },
+        polZoom: 'Zoom / Framing', polOrient: 'Format', polVert: 'Portrait 4:5 (1080×1350)', polHoriz: 'Landscape 4:3 (1440×1080)',
+        polStep3: '3. Collectible Theme', polStep4: '4. Witty Verdict & Language', polAutoVerdict: '✨ Auto',
+        polDownload: '⬇️ Download HD PNG', polShare: '📤 Share',
+        polEdition: 'EDITION', polMatchLbl: 'MATCH', polYourPhoto: 'YOUR PHOTO',
+        footerLine1: '🏀 Court Match — Emotional Almanac of 80 Hoopers',
+        footerLine2: 'Legends, cult heroes & busts • 100% local Polaroid rendering • Zero server uploads.'
+      }
+    };
+
+    const VERDICTS = [
+      { id: 'buzzer',  it: 'segna sulla sirena come', en: 'hits the buzzer-beater like', emoji: '🚨' },
+      { id: 'ankles',  it: 'spezza caviglie come', en: 'breaks ankles like', emoji: '⚡' },
+      { id: 'tech',    it: 'prende fallo tecnico come', en: 'picks up a technical like', emoji: '🤬' },
+      { id: 'dunk',    it: 'spacca il tabellone come', en: 'shatters the backboard like', emoji: '💥' },
+      { id: 'iq',      it: 'legge il gioco come', en: 'reads the floor like', emoji: '🧠' },
+      { id: 'party',   it: 'fa serata a Las Vegas come', en: 'hits Vegas till dawn like', emoji: '🥂' },
+      { id: 'bench',   it: 'sventola l\'asciugamano come', en: 'waves the towel like', emoji: '🛋️' },
+      { id: 'draft',   it: 'frega gli scout del Draft come', en: 'fools Draft scouts like', emoji: '🃏' },
+      { id: 'splash',  it: 'tira dal parcheggio come', en: 'shoots from the logo like', emoji: '🎯' },
+      { id: 'heart',   it: 'si tuffa su ogni pallone come', en: 'dives for every loose ball like', emoji: '❤️' }
+    ];
+
+    function t(key) { return I18N[state.lang][key]; }
+    function getVerdict(id) { return VERDICTS.find(v => v.id === id) || VERDICTS[0]; }
+
+    // =========================================================================
+    // 2. DATABASE COMPLETO: 80 GIOCATORI DI BASKET (36 LEGGENDE, 24 CULT, 20 BUST)
+    // =========================================================================
+    function mkB(id, name, nick, era, region, category, role, number, height, colors, traits, qIt, qEn, playName, playType, yt, offCourt, anecdotes) {
+      return {
+        id, name, nickname: nick, era, region, category, role, number, height,
+        colors: Object.assign({ primary: '#1D4ED8', secondary: '#FFFFFF', accent: '#F59E0B', skin: '#C68B63', hairStyle: 'short', hairColor: '#141414', facialHair: 'none', accessory: 'none' }, colors),
+        traits: { genio: traits[0], clutch: traits[1], follia: traits[2], fisico: traits[3], cuore: traits[4], show: traits[5] },
+        quote: { it: qIt, en: qEn },
+        playName, playType, youtubeQuery: yt,
+        youtubeUrl: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(yt),
+        offCourt, anecdotes
+      };
+    }
+
+    const PLAYERS = [
+      // ==================== 🏆 LEGGENDE (36) ====================
+      mkB('jordan','Michael Jordan','His Airness','1984–2003','USA','legend','Guardia','23','1.98 m',
+        {primary:'#CE1141',secondary:'#111827',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'shaved',accessory:'ring'},
+        [96,100,62,92,100,99],'«Ho sbagliato più di 9.000 tiri: è per questo che ho vinto.»','“I have failed over and over again. That is why I succeed.”',
+        'The Last Shot — Gara 6 1998','fadeaway','Michael Jordan The Last Shot 1998 Finals',
+        'Icona culturale planetaria, fondatore di Jordan Brand e ossessionato dalla competizione in ogni gioco.',
+        ['Giocò il celebre "Flu Game" del 1997 con 39 di febbre segnando 38 punti decisivi a Utah.','Dopo il primo ritiro nel 1993 giocò una stagione di baseball professionistico nei Birmingham Barons.','Nel 1986 segnò 63 punti ai Celtics nei playoff: Larry Bird disse «Oggi era Dio travestito da Jordan».']),
+
+      mkB('kobe','Kobe Bryant','Black Mamba','1996–2016','USA','legend','Guardia','24','1.98 m',
+        {primary:'#552583',secondary:'#FDB927',accent:'#FFFFFF',skin:'#8C583A',hairStyle:'shaved',facialHair:'goatee',accessory:'ring'},
+        [94,99,58,86,100,95],'«Gli amici vanno e vengono, gli stendardi restano per sempre.»','“Friends hang sometimes, banners hang forever.”',
+        '81 punti contro Toronto (2006)','fadeaway','Kobe Bryant 81 points Raptors highlights',
+        'Cresciuto in Italia parlando italiano perfetto, ha vinto persino un Premio Oscar con "Dear Basketball".',
+        ['Segnò 60 punti nella sua ultima partita NBA nel 2016 chiudendo la carriera da leggenda cinematografica.','Nel 2013 tirò due liberi decisivi con il tendine d\'Achille rotto prima di uscire camminando da solo.','Si allenava alle 4 del mattino seguendo la sua "Mamba Mentality" senza mai saltare un giorno.']),
+
+      mkB('lebron','LeBron James','King James','2003–oggi','USA','legend','Ala Piccola','23','2.06 m',
+        {primary:'#552583',secondary:'#FDB927',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',facialHair:'full',accessory:'headband'},
+        [99,94,35,100,94,95],'«A Cleveland avevo fatto una promessa: riportare il titolo a casa.»','“Cleveland, this is for you!”',
+        'The Block su Iguodala — Finals 2016','block','LeBron James The Block Iguodala 2016 Finals',
+        'Miglior marcatore all-time NBA, filantropo fondatore della I Promise School e imprenditore media.',
+        ['Nel 2016 guidò i Cavaliers alla prima rimonta da 1-3 nella storia delle NBA Finals.','Ha superato i 40.000 punti in carriera giocando ad altissimo livello oltre i 40 anni.','Ha realizzato il sogno di scendere in campo in NBA insieme a suo figlio Bronny.']),
+
+      mkB('magic','Magic Johnson','Magic','1979–1996','USA','legend','Playmaker','32','2.06 m',
+        {primary:'#FDB927',secondary:'#552583',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',facialHair:'mustache',accessory:'ring'},
+        [100,95,48,88,92,100],'«Non chiedere cosa possono fare i compagni per te, chiedi come farli brillare.»','“Ask not what your teammates can do for you.”',
+        'Baby Skyhook in Gara 4 a Boston 1987','pass','Magic Johnson Baby Skyhook 1987 Celtics',
+        'L\'inventore dello Showtime a Los Angeles, poi imprenditore miliardario e attivista globale.',
+        ['Da rookie nel 1980 sostituì Kareem da centro in Gara 6 delle Finals segnando 42 punti, 15 rimbalzi e 7 assist.','La sua rivalità e poi fraterna amicizia con Larry Bird ha salvato e rilanciato la NBA negli anni \'80.','Il suo sorriso e i suoi passaggi no-look hanno trasformato il Forum di Inglewood in un teatro di Hollywood.']),
+
+      mkB('bird','Larry Bird','Larry Legend','1979–1992','USA','legend','Ala Piccola','33','2.06 m',
+        {primary:'#007A33',secondary:'#FFFFFF',accent:'#BA9653',skin:'#F4CCB0',hairStyle:'classic',hairColor:'#D4A857',facialHair:'mustache',accessory:'ring'},
+        [98,99,64,76,98,90],'«Allora ragazzi, chi arriva secondo oggi?»','“So, who’s coming in second today?”',
+        'Gara del Tiro da 3 in tuta (1988)','three','Larry Bird 1988 Three Point Contest',
+        'Re assoluto del trash-talking gelido, poi unico nella storia a vincere MVP, Coach of the Year ed Executive of the Year.',
+        ['Entrò nello spogliatoio della gara da 3 punti del 1988 chiedendo chi sarebbe arrivato secondo, poi vinse senza togliersi la tuta.','Giocò un\'intera partita contro Portland tirando solo di sinistra perché voleva "risparmiare la destra" per i Lakers: fece 47 punti.','Prima dell\'NBA lavorò come netturbino nella sua French Lick nell\'Indiana.']),
+
+      mkB('kareem','Kareem Abdul-Jabbar','Cap','1969–1989','USA','legend','Centro','33','2.18 m',
+        {primary:'#FDB927',secondary:'#552583',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'shaved',facialHair:'goatee',accessory:'goggles'},
+        [94,92,38,96,90,85],'«Non puoi vincere se non impari a perdere con dignità.»','“You can’t win unless you learn how to lose.”',
+        'Lo Skyhook immarcabile','hook','Kareem Abdul Jabbar Skyhook highlights',
+        'Intellettuale, scrittore, attivista per i diritti civili e allievo di arti marziali di Bruce Lee.',
+        ['Recitò nella leggendaria scena di combattimento contro Bruce Lee in "L\'ultimo combattimento di Chen".','Fu co-protagonista comico nel cult "L\'aereo più pazzo del mondo" (1980).','Il suo gancio cielo (Skyhook) è rimasto il tiro più immarcabile nella storia della pallacanestro.']),
+
+      mkB('wilt','Wilt Chamberlain','Wilt the Stilt','1959–1973','USA','legend','Centro','13','2.16 m',
+        {primary:'#FDB927',secondary:'#552583',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',facialHair:'goatee',accessory:'headband'},
+        [84,80,75,100,82,92],'«Nessuno tifa per Golia.»','“Nobody roots for Goliath.”',
+        'La partita da 100 punti (1962)','dunk','Wilt Chamberlain 100 points game story',
+        'Gigante mitologico: girò "Conan il distruttore" con Schwarzenegger e giocò a pallavolo professionistica.',
+        ['Il 2 marzo 1962 segnò 100 punti in una singola partita NBA contro i Knicks a Hershey.','Nella stagione 1961–62 tenne una media irreale di 50,4 punti e 25,7 rimbalzi a partita.','Non fu mai espulso per falli in tutta la sua carriera di oltre 1.200 gare NBA.']),
+
+      mkB('russell','Bill Russell','The Secretary of Defense','1956–1969','USA','legend','Centro','6','2.08 m',
+        {primary:'#007A33',secondary:'#FFFFFF',accent:'#111827',skin:'#5C3824',hairStyle:'short',facialHair:'goatee',accessory:'ring'},
+        [96,98,32,94,100,80],'«L\'unica statistica che conta è vincere.»','“The only important statistic is the final score.”',
+        '11 Anelli NBA in 13 stagioni','block','Bill Russell 11 championships defense highlights',
+        'Pioniere dei diritti civili, primo allenatore afroamericano nella storia dello sport professionistico USA.',
+        ['Vinse 11 titoli NBA in 13 anni, inclusi 8 consecutivi con i Boston Celtics.','Nel 1966 divenne giocatore-allenatore dei Celtics vincendo altri due titoli da coach in campo.','La NBA ha ritirato il suo numero 6 in tutta la lega e intitolato a lui il trofeo MVP delle Finals.']),
+
+      mkB('shaq','Shaquille O\'Neal','Diesel','1992–2011','USA','legend','Centro','34','2.16 m',
+        {primary:'#FDB927',secondary:'#552583',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'shaved',facialHair:'goatee',accessory:'crown'},
+        [82,86,78,100,88,98],'«Sono il centro più dominante della storia, punto.»','“I’m the most dominant ever, period.”',
+        'Canestro sradicato con tutto il supporto','dunk','Shaquille O Neal breaks backboard highlights',
+        'DJ Diesel, rapper disco di platino, analista TV esilarante su TNT e vice-sceriffo onorario.',
+        ['Distrusse così tanti tabelloni da rookie che la NBA dovette rinforzare tutti i supporti d\'acciaio.','Ha pubblicato 4 album rap (il primo fu disco di platino) e oggi suona come DJ nei festival EDM.','A Natale paga spesso di tasca propria i regali per interi negozi di giocattoli per bambini.']),
+
+      mkB('duncan','Tim Duncan','The Big Fundamental','1997–2016','USA','legend','Ala Grande','21','2.11 m',
+        {primary:'#111827',secondary:'#9CA3AF',accent:'#FFFFFF',skin:'#8C583A',hairStyle:'short',facialHair:'goatee',accessory:'ring'},
+        [98,95,18,92,96,72],'«Bene, meglio, ottimo: non fermarti finché il bene non diventa ottimo.»','“Good, better, best. Never let it rest.”',
+        'Il tiro al tabellone chirurgico','hook','Tim Duncan bank shot fundamentals Spurs',
+        'Ex nuotatore olimpico mancato per un uragano, appassionato di Dungeons & Dragons e officine auto.',
+        ['Da ragazzo era un nuotatore di livello olimpico, ma l\'uragano Hugo distrusse l\'unica piscina delle Isole Vergini.','Fu espulso dall\'arbitro Joey Crawford semplicemente per aver riso seduto in panchina.','Ha vinto 5 anelli sempre con gli Spurs con un\'umiltà leggendaria.']),
+
+      mkB('curry','Stephen Curry','Chef Curry','2009–oggi','USA','legend','Playmaker','30','1.88 m',
+        {primary:'#1D428A',secondary:'#FFC72C',accent:'#FFFFFF',skin:'#D9A17C',hairStyle:'short',facialHair:'goatee',accessory:'ring'},
+        [96,97,46,72,94,100],'«Posso fare tutto... anche tirare da metà campo.»','“I can do all things... even from the logo.”',
+        'Tripla da 11 metri a OKC — "Bang! Bang!"','three','Stephen Curry double bang OKC 2016',
+        'Ha rivoluzionato la geometria del basket mondiale, campione di golf e icona del "Night Night".',
+        ['Nel 2016 è diventato il primo e unico MVP unanime nella storia della NBA.','Il suo rito pre-partita include tiri dal tunnel degli spogliatoi prima di ogni gara.','Alle Olimpiadi di Parigi 2024 ha chiuso la finale contro la Francia con 4 triple irreali negli ultimi 3 minuti.']),
+
+      mkB('olajuwon','Hakeem Olajuwon','The Dream','1984–2002','Mondo','legend','Centro','34','2.13 m',
+        {primary:'#CE1141',secondary:'#FDB927',accent:'#FFFFFF',skin:'#4E2F1E',hairStyle:'short',facialHair:'mustache',accessory:'ring'},
+        [95,94,28,96,95,92],'«Il gioco di piedi è la mia musica sul parquet.»','“Footwork is my music on the floor.”',
+        'Il Dream Shake su David Robinson (1995)','hook','Hakeem Olajuwon Dream Shake David Robinson 1995',
+        'Ex portiere di calcio in Nigeria fino a 15 anni, poi maestro spirituale di post-basso per Kobe e LeBron.',
+        ['Iniziò a giocare a basket solo a 15 anni dopo aver fatto il portiere di calcio a Lagos.','Nel 1994 vinse MVP, Difensore dell\'Anno e MVP delle Finals nella stessa stagione.','Oggi insegna il "Dream Shake" alle superstar moderne nel suo ranch in Texas.']),
+
+      mkB('erving','Julius Erving','Dr. J','1971–1987','USA','legend','Ala Piccola','6','2.01 m',
+        {primary:'#006BB6',secondary:'#ED174C',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'afro',facialHair:'mustache',accessory:'ring'},
+        [90,88,42,92,90,100],'«Essere un professionista significa fare bene anche quando non ne hai voglia.»','“Being a professional is doing what you love even when you don’t feel like it.”',
+        'Baseline Scoop Layup dietro il tabellone','dunk','Julius Erving Dr J baseline layup 1980 Finals',
+        'Il padre dello spettacolo aereo e della schiacciata dalla linea del tiro libero.',
+        ['Inventò la schiacciata staccando dalla linea del tiro libero nella gara ABA del 1976.','Senza il suo stile aereo non sarebbero mai esistiti né Michael Jordan né il basket moderno.','Il soprannome "Doctor" glielo diede un compagno di liceo perché "operava" le difese avversarie.']),
+
+      mkB('iverson','Allen Iverson','The Answer','1996–2011','USA','legend','Playmaker','3','1.83 m',
+        {primary:'#111827',secondary:'#ED174C',accent:'#D4AF37',skin:'#8C583A',hairStyle:'braids',facialHair:'goatee',accessory:'headband'},
+        [88,95,88,74,100,99],'«Stiamo parlando di allenamento?! Allenamento?!»','“We talkin’ ’bout practice?!”',
+        'Crossover su Jordan e step-over su Tyronn Lue','handle','Allen Iverson crossover Jordan and step over Lue',
+        'Rivoluzionario culturale hip-hop: treccine, manica protettiva e cuore gigante in 1,83 m.',
+        ['Nel 2001 trascinò da solo i Sixers alle Finals vincendo Gara 1 contro i Lakers imbattuti.','La NBA introdusse il "dress code" nel 2005 proprio in risposta al suo stile hip-hop streetwear.','La sua conferenza stampa "Practice" è uno dei monologhi più citati nella storia dello sport.']),
+
+      mkB('barkley','Charles Barkley','Sir Charles','1984–2000','USA','legend','Ala Grande','34','1.98 m',
+        {primary:'#1D1160',secondary:'#E56020',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'shaved',facialHair:'goatee',accessory:'none'},
+        [88,88,86,96,95,90],'«Non sono un modello di comportamento: i genitori devono educare i figli, non io.»','“I am not a role model.”',
+        'MVP 1993 e rimbalzi da gigante tascabile','dunk','Charles Barkley MVP 1993 highlights',
+        'Commentatore TV più divertente d\'America su Inside the NBA e nemico giurato delle diete.',
+        ['Alto meno di 2 metri, vinse la classifica dei rimbalzi NBA diventando il più basso di sempre a riuscirci.','Ai Giochi di Barcellona \'92 fu il miglior marcatore del Dream Team originale.','Da opinionista TV regala ogni settimana perle comiche insieme a Shaquille O\'Neal.']),
+
+      mkB('garnett','Kevin Garnett','The Big Ticket','1995–2016','USA','legend','Ala Grande','5','2.11 m',
+        {primary:'#007A33',secondary:'#FFFFFF',accent:'#111827',skin:'#5C3824',hairStyle:'shaved',facialHair:'goatee',accessory:'ring'},
+        [92,90,82,95,100,88],'«Tutto è possibile!!»','“Anything is possible!!”',
+        'Urlo liberatorio al titolo Celtics 2008','block','Kevin Garnett Anything is Possible 2008',
+        'Intensità feroce, testate al palo del canestro prima della palla a due e attore in "Diamanti grezzi".',
+        ['Batteva la testa contro l\'imbottitura del canestro prima di ogni partita per caricarsi.','Ha interpretato se stesso con enorme successo nel film cult "Uncut Gems" con Adam Sandler.','Nel 1995 fu il primo giocatore dopo 20 anni scelto direttamente dal liceo al Draft NBA.']),
+
+      mkB('durant','Kevin Durant','Easy Money Sniper','2007–oggi','USA','legend','Ala Piccola','35','2.11 m',
+        {primary:'#1D428A',secondary:'#FFC72C',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'short',facialHair:'full',accessory:'ring'},
+        [94,97,62,90,88,92],'«Il duro lavoro batte il talento quando il talento non lavora duro.»','“Hard work beats talent when talent fails to work hard.”',
+        'Pull-up da 3 in transizione — Finals 2017','three','Kevin Durant Finals 2017 pull up three',
+        'Innamorato puro della pallacanestro, celebre per rispondere personalmente ai tifosi sui social.',
+        ['Ha vinto 4 medaglie d\'oro olimpiche con Team USA, record assoluto nel basket maschile.','Nel 2014 tenne il discorso MVP più commovente della storia: «Mamma, sei tu la vera MVP».','Ammette candidamente di adorare discutere di basket su Twitter/X con i tifosi a notte fonda.']),
+
+      mkB('oscar','Oscar Robertson','The Big O','1960–1974','USA','legend','Playmaker','14','1.96 m',
+        {primary:'#00471B',secondary:'#EEE1C6',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',accessory:'ring'},
+        [98,92,40,88,92,86],'«Ho giocato per cambiare il gioco e i diritti di chi viene dopo.»','“I played to change the game and the rights of players.”',
+        'Tripla doppia di media per un\'intera stagione (1962)','pass','Oscar Robertson triple double season highlights',
+        'Pioniere sindacale: la sua causa antitrust ha creato la free agency moderna in NBA.',
+        ['Nel 1961–62 chiuse la stagione con 30,8 punti, 12,5 rimbalzi e 11,4 assist di media.','Per 55 anni nessuno riuscì a ripetere la sua tripla doppia di media stagionale.','Come presidente del sindacato giocatori guidò la battaglia legale che abolì la clausola di riserva.']),
+
+      mkB('west','Jerry West','The Logo','1960–1974','USA','legend','Guardia','44','1.91 m',
+        {primary:'#FDB927',secondary:'#552583',accent:'#FFFFFF',skin:'#F4CCB0',hairStyle:'classic',hairColor:'#3B281E',accessory:'ring'},
+        [98,100,36,78,96,88],'«Non puoi ottenere molto nella vita se lavori solo nei giorni in cui ti senti bene.»','“You can’t get much done if you only work on the days you feel good.”',
+        'Buzzer beater da 18 metri — Finals 1970','three','Jerry West 60 foot shot 1970 Finals',
+        'La sua silhouette è il logo ufficiale della NBA; da dirigente ha costruito dinastie Lakers e Warriors.',
+        ['È l\'unico giocatore della storia ad aver vinto l\'MVP delle Finals pur perdendo la serie (1969).','Nel 1970 segnò un tiro sulla sirena da 18 metri (all\'epoca valeva solo 2 punti!).','Da general manager portò sia Shaq che Kobe ai Lakers nello stesso anno (1996).']),
+
+      mkB('isiah','Isiah Thomas','Zeke','1981–1994','USA','legend','Playmaker','11','1.85 m',
+        {primary:'#C8102E',secondary:'#1D42BA',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',accessory:'ring'},
+        [95,96,76,74,100,92],'«I Bad Boys non chiedevano scusa a nessuno.»','“The Bad Boys never apologized to anyone.”',
+        '25 punti in un quarto con caviglia distorta (1988)','handle','Isiah Thomas 25 points injured ankle 1988 Finals',
+        'Leader dal sorriso angelico dei durissimi Detroit Pistons "Bad Boys" bicampioni NBA.',
+        ['In Gara 6 delle Finals 1988 segnò 25 punti nel solo terzo quarto zoppicando su una caviglia gonfia.','Guidò i Pistons a battere Bird, Magic e Jordan nella stessa epoca d\'oro.','La sua esclusione dal Dream Team del 1992 resta una delle polemiche più celebri della NBA.']),
+
+      mkB('pippen','Scottie Pippen','Pip','1987–2004','USA','legend','Ala Piccola','33','2.03 m',
+        {primary:'#CE1141',secondary:'#111827',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',accessory:'ring'},
+        [94,88,48,94,96,88],'«La difesa vince i campionati, e io marcavo sempre il migliore.»','“Defense wins championships, and I guarded the best.”',
+        'Schiacciata poster su Patrick Ewing (1994)','dunk','Scottie Pippen dunk on Patrick Ewing 1994',
+        'Il prototipo del point-forward moderno, braccio destro insostituibile di Michael Jordan nei 6 titoli.',
+        ['Schiacciò violentemente in testa a Patrick Ewing dicendo poi a Spike Lee di «sedersi subito».','Nel 1994 senza Jordan portò i Bulls a 55 vittorie arrivando terzo nella corsa all\'MVP.','Aveva un\'apertura alare di 2,21 m con cui soffocava qualsiasi playmaker avversario.']),
+
+      mkB('dirk','Dirk Nowitzki','Wunderkind','1998–2019','Europa','legend','Ala Grande','41','2.13 m',
+        {primary:'#00538C',secondary:'#B8C4CA',accent:'#FFFFFF',skin:'#F6D3BC',hairStyle:'medium',hairColor:'#D4A857',accessory:'ring'},
+        [94,97,32,86,96,86],'«Se lavori ogni giorno sul tuo tiro, un giorno sarà immarcabile.»','“If you work on your shot every day, one day it becomes unguardable.”',
+        'One-Legged Fadeaway — Titolo 2011','fadeaway','Dirk Nowitzki one legged fadeaway 2011 Finals',
+        'Fedeltà assoluta a Dallas per 21 stagioni, portabandiera olimpico e persona di rara autoironia.',
+        ['Nel 2011 guidò i Mavericks al titolo battendo i Big Three di Miami senza altre All-Star in squadra.','Il suo tiro in allontanamento su una gamba è oggi studiato e copiato da ogni stella NBA.','Ha giocato tutte e 21 le sue stagioni NBA con la sola maglia dei Dallas Mavericks.']),
+
+      mkB('jokic','Nikola Jokić','The Joker','2015–oggi','Europa','legend','Centro','15','2.11 m',
+        {primary:'#0E2240',secondary:'#FEC524',accent:'#8B2131',skin:'#F5CFB6',hairStyle:'short',hairColor:'#4A3423',accessory:'ring'},
+        [100,95,42,92,90,94],'«Il lavoro è finito, adesso posso tornare a casa dai miei cavalli.»','“The job is done, we can go home now.”',
+        'Assist no-look dietro la schiena e Sombor Shuffle','pass','Nikola Jokic best passes Sombor Shuffle',
+        'Scelto alla #41 durante uno spot di Taco Bell, ama i cavalli da trotto in Serbia più della fama.',
+        ['La sera del Draft 2014 fu scelto alla #41 mentre la TV mandava in onda una pubblicità di Taco Bell.','Dopo aver vinto il titolo NBA 2023 si lamentò scherzosamente di dover restare per la parata anziché volare dai suoi cavalli.','Ha rivoluzionato il ruolo di centro vincendo 3 premi MVP da regista totale.']),
+
+      mkB('giannis','Giannis Antetokounmpo','The Greek Freak','2013–oggi','Europa','legend','Ala Grande','34','2.11 m',
+        {primary:'#00471B',secondary:'#EEE1C6',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'short',facialHair:'goatee',accessory:'ring'},
+        [88,92,40,100,98,94],'«Non esiste fallimento nello sport, solo passi verso il successo.»','“There’s no failure in sports, only steps to success.”',
+        '50 punti in Gara 6 delle Finals 2021','dunk','Giannis Antetokounmpo 50 points Game 6 2021',
+        'Da venditore ambulante ad Atene a campione NBA, famoso per le sue battute da papà (dad jokes).',
+        ['Da ragazzo condivideva un solo paio di scarpe da basket col fratello Thanasis ad Atene.','Dopo aver vinto il titolo 2021 andò al drive-thru di Chick-fil-A ordinando esattamente 50 crocchette di pollo.','In Gara 6 delle Finals 2021 segnò 50 punti con 17/19 ai liberi (lui che tirava col 60%!).']),
+
+      mkB('luka','Luka Dončić','Luka Magic','2015–oggi','Europa','legend','Playmaker','77','2.01 m',
+        {primary:'#00538C',secondary:'#FFFFFF',accent:'#111827',skin:'#F5CFB6',hairStyle:'short',hairColor:'#5A412C',facialHair:'stubble',accessory:'none'},
+        [100,96,64,86,88,97],'«È più facile segnare in NBA che in Eurolega.»','“It’s easier to score in the NBA than in EuroLeague.”',
+        'Step-back da 3 sulla sirena ai Clippers (2020)','three','Luka Doncic buzzer beater Clippers 2020',
+        'Campione d\'Eurolega e MVP a soli 19 anni col Real Madrid, giocatore incallito di Overwatch.',
+        ['A 19 anni aveva già vinto Eurolega, MVP di Eurolega ed Europeo con la Slovenia.','Nel gennaio 2024 ha segnato 73 punti contro Atlanta con oltre il 75% dal campo.','Prima delle partite si riscalda facendo tiri impossibili di tacco o di testa come un calciatore.']),
+
+      mkB('petrovic','Dražen Petrović','Il Mozart dei Canestri','1979–1993','Europa','legend','Guardia','3','1.96 m',
+        {primary:'#1D42BA',secondary:'#CE1141',accent:'#FFFFFF',skin:'#F2C9AC',hairStyle:'curls',hairColor:'#241B15',accessory:'none'},
+        [94,96,55,74,100,92],'«Il talento non basta: bisogna tirare 500 volte al giorno.»','“Talent isn’t enough: you have to shoot 500 times a day.”',
+        '112 punti in una partita con il Cibona (1985)','three','Drazen Petrovic highlights Nets Croatia',
+        'Pioniere assoluto degli europei in NBA, lavoratore maniacale scomparso tragicamente a 28 anni.',
+        ['Segnò 112 punti in una gara del campionato jugoslavo nel 1985.','Si svegliava prima della scuola alle 6 del mattino per tirare da solo in palestra.','Alla finale olimpica 1992 sfidò senza paura il Dream Team USA segnando 24 punti.']),
+
+      mkB('sabonis','Arvydas Sabonis','Lo Zar','1981–2004','Europa','legend','Centro','11','2.21 m',
+        {primary:'#E03A3E',secondary:'#111827',accent:'#FFFFFF',skin:'#F5CFB6',hairStyle:'short',hairColor:'#8B5E3C',accessory:'none'},
+        [98,88,45,98,92,90],'«Se fossi arrivato in NBA a 22 anni, il basket sarebbe stato diverso.»','“If I had come to the NBA at 22, history would be different.”',
+        'Passaggi ciechi da 2,21 m con i Blazers','pass','Arvydas Sabonis best passes Trail Blazers',
+        'Il primo centro europeo con mani da playmaker e tiro da 3, arrivato in NBA a 31 anni dopo gravi infortuni.',
+        ['Da giovane in URSS schiacciava in contropiede come un\'ala piccola pur essendo alto 2,21 m.','Arrivato a Portland a 31 anni con le ginocchia distrutte, incantò l\'NBA con assist geniali.','Suo figlio Domantas è oggi una stella All-Star NBA.']),
+
+      mkB('kukoc','Toni Kukoč','La Pantera Rosa','1985–2006','Europa','legend','Ala','7','2.08 m',
+        {primary:'#CE1141',secondary:'#111827',accent:'#FFFFFF',skin:'#F4CCB0',hairStyle:'short',hairColor:'#4A3423',accessory:'ring'},
+        [96,94,35,78,90,92],'«Non mi importa partire dalla panchina se tiro l\'ultimo pallone.»','“I don’t care about coming off the bench if I take the last shot.”',
+        'Buzzer-beater in Gara 3 contro i Knicks (1994)','three','Toni Kukoc game winner Knicks 1994',
+        'Eleganza croata pura, leggenda a Treviso e sesto uomo d\'oro nel secondo three-peat dei Bulls.',
+        ['Nel 1994 Phil Jackson disegnò l\'ultimo tiro per lui invece che per Pippen: Toni lo mise sulla sirena.','Vinse 3 Coppe dei Campioni consecutive con la Jugoplastika Spalato prima di approdare in Italia e NBA.','Vinse il premio di Sesto Uomo dell\'Anno NBA nel 1996.']),
+
+      mkB('parker','Tony Parker','TP9','1999–2019','Europa','legend','Playmaker','9','1.88 m',
+        {primary:'#111827',secondary:'#9CA3AF',accent:'#FFFFFF',skin:'#C68B63',hairStyle:'shaved',accessory:'ring'},
+        [92,94,38,76,90,90],'«Con la velocità e il floater puoi battere qualsiasi gigante.»','“With speed and the teardrop, you can beat any giant.”',
+        'Il Floater imprendibile — MVP Finals 2007','handle','Tony Parker floater 2007 Finals MVP',
+        'Primo europeo MVP delle Finals NBA, presidente dell\'ASVEL Lione e appassionato di rap francese.',
+        ['Nel 2007 divenne il primo giocatore europeo della storia a vincere l\'MVP delle NBA Finals.','Incise un album rap in francese ("TP") mentre giocava con gli Spurs.','Ha guidato la Francia al suo primo storico oro agli Europei nel 2013.']),
+
+      mkB('paugasol','Pau Gasol','ET','1998–2021','Europa','legend','Ala Grande','16','2.13 m',
+        {primary:'#FDB927',secondary:'#552583',accent:'#FFFFFF',skin:'#F4CCB0',hairStyle:'medium',hairColor:'#3B281E',facialHair:'full',accessory:'ring'},
+        [96,92,24,86,94,88],'«L\'intelligenza sul parquet conta più dei muscoli.»','“Intelligence on the court beats raw muscle.”',
+        'Due anelli NBA al fianco di Kobe Bryant','hook','Pau Gasol Lakers highlights Kobe',
+        'Ex studente di medicina, poliglotta, filantropo UNICEF e fratello adottivo di Kobe Bryant.',
+        ['Prima di scegliere definitivamente il basket era iscritto alla facoltà di Medicina a Barcellona.','Con Kobe parlava in spagnolo sul parquet per confondere le difese avversarie.','I Lakers hanno ritirato la sua maglia numero 16 accanto a quella di Kobe.']),
+
+      mkB('ginobili','Manu Ginóbili','El Contusione','1995–2018','Mondo','legend','Guardia','20','1.98 m',
+        {primary:'#111827',secondary:'#9CA3AF',accent:'#FFFFFF',skin:'#ECC0A0',hairStyle:'short',hairColor:'#241B15',accessory:'ring'},
+        [96,97,74,80,100,98],'«Se non provo quella giocata assurda, non sono io.»','“If I don’t try that crazy play, it’s not me.”',
+        'Eurostep letale e oro olimpico Atene 2004','handle','Manu Ginobili Eurostep and bat catch',
+        'Amore eterno per Bologna (Virtus), 4 anelli Spurs e l\'uomo che ha preso un pipistrello a mani nude.',
+        ['Durante una gara a San Antonio nel 2009 fermò al volo un pipistrello vivo entrato nell\'arena!','Nel 2004 guidò l\'Argentina allo storico oro olimpico battendo Team USA in semifinale.','Ha popolarizzato l\'Eurostep in NBA rendendolo un movimento standard mondiale.']),
+
+      mkB('oscar_s','Oscar Schmidt','Mao Santa','1974–2003','Mondo','legend','Ala Piccola','14','2.05 m',
+        {primary:'#FACC15',secondary:'#15803D',accent:'#1D4ED8',skin:'#E5B28D',hairStyle:'short',hairColor:'#3B281E',accessory:'none'},
+        [88,96,55,80,98,92],'«Alcuni portano il pianoforte, altri lo suonano. Io lo suono!»','“Some carry the piano, others play it. I play it!”',
+        '49.737 punti in carriera (record mondiale)','three','Oscar Schmidt Caserta Brazil highlights',
+        'Leggenda immortale a Caserta e Pavia, rifiutò l\'NBA per poter giocare sempre con il Brasile.',
+        ['Ha segnato 49.737 punti ufficiali in carriera, più di qualsiasi altro cestista nella storia.','Nel 1987 batté gli USA nella finale dei Giochi Panamericani segnando 46 punti.','A Caserta è venerato come un dio del parquet e gli hanno dedicato una piazza.']),
+
+      mkB('yaoming','Yao Ming','The Great Wall','1997–2011','Mondo','legend','Centro','11','2.29 m',
+        {primary:'#CE1141',secondary:'#FFFFFF',accent:'#111827',skin:'#F2C9AC',hairStyle:'short',hairColor:'#141414',accessory:'none'},
+        [92,86,25,96,94,85],'«Voglio essere un ponte tra due mondi attraverso il basket.»','“I want to be a bridge between two worlds.”',
+        'Schiacciate e tiro morbido da 2,29 m','hook','Yao Ming Rockets highlights Shaq',
+        'Ambasciatore del basket in Asia, volto del celebre meme "Bitch Please" e attivista per gli animali.',
+        ['Una sua fotografia sorridente in conferenza stampa è diventata uno dei meme più famosi di Internet.','Tirava i liberi con oltre l\'83% pur essendo alto 2 metri e 29 centimetri.','Ha portato centinaia di milioni di tifosi cinesi a seguire la NBA ogni notte.']),
+
+      mkB('meneghin','Dino Meneghin','Il Monumento','1966–1994','Italia','legend','Centro','11','2.06 m',
+        {primary:'#2563EB',secondary:'#FFFFFF',accent:'#CE1141',skin:'#F0C5A7',hairStyle:'classic',hairColor:'#3B281E',facialHair:'mustache',accessory:'none'},
+        [90,90,48,96,100,82],'«In area pitturata non si fanno sconti a nessuno.»','“No discounts in the painted area.”',
+        '7 Coppe dei Campioni e 12 Scudetti','block','Dino Meneghin storia Varese Milano',
+        'Primo italiano scelto al Draft NBA (1970), simbolo di Varese, Milano e della Nazionale azzurra.',
+        ['Nel 1990 giocò una partita ufficiale di Serie A marcando direttamente suo figlio Andrea!','Ha vinto 7 Coppe dei Campioni (record storico europeo) e 12 Scudetti italiani.','È stato il primo italiano inserito nella Naismith Memorial Basketball Hall of Fame.']),
+
+      mkB('riva_b','Antonello Riva','Nembo Kid','1977–2004','Italia','legend','Guardia','9','1.96 m',
+        {primary:'#2563EB',secondary:'#FFFFFF',accent:'#F59E0B',skin:'#F0C5A7',hairStyle:'short',hairColor:'#241B15',accessory:'none'},
+        [86,95,30,84,96,86],'«Quando il pallone brucia, dammelo pure.»','“When the ball is burning, give it to me.”',
+        '14.397 punti in Serie A (record eterno)','three','Antonello Riva Nembo Kid Cantu Italia',
+        'Il più grande realizzatore nella storia del campionato italiano e della Nazionale azzurra.',
+        ['Ha segnato 14.397 punti in Serie A e 3.785 con l\'Italia: entrambi record ancora imbattuti.','Era soprannominato "Nembo Kid" per il suo fisico statuario e la potenza del salto in sospensione.','Vinse lo storico oro europeo con l\'Italia a Nantes nel 1983.']),
+
+      mkB('myers','Carlton Myers','Il Re di Rimini','1988–2010','Italia','legend','Guardia','10','1.92 m',
+        {primary:'#2563EB',secondary:'#FFFFFF',accent:'#CE1141',skin:'#8C583A',hairStyle:'shaved',facialHair:'goatee',accessory:'none'},
+        [88,96,52,82,94,95],'«Portare il tricolore a Sydney è stata l\'emozione più grande.»','“Carrying the Italian flag in Sydney was my greatest honor.”',
+        '87 punti in una sola partita (Rimini 1995)','three','Carlton Myers 87 punti Rimini Fortitudo',
+        'Portabandiera olimpico dell\'Italia a Sydney 2000 e leggenda della Fortitudo Bologna.',
+        ['Nel 1995 con Rimini segnò 87 punti in una singola gara di Serie A2 con 14/22 da due e 9/19 da tre.','Guidò l\'Italia al leggendario oro europeo di Parigi 1999 con 22 punti a partita.','Fu il primo cestista a fare da portabandiera azzurro alle Olimpiadi (Sydney 2000).']),
+
+      // ==================== 🎭 CULT & EXTRA-CAMPO (24) ====================
+      mkB('rodman','Dennis Rodman','The Worm','1986–2000','USA','cult','Ala Grande','91','2.01 m',
+        {primary:'#CE1141',secondary:'#111827',accent:'#EC4899',skin:'#5C3824',hairStyle:'mohawk',hairColor:'#EC4899',accessory:'tattoo'},
+        [86,78,100,94,100,92],'«Non mi interessa segnare: voglio solo ogni singolo rimbalzo.»','“I don’t care about scoring: I want every single rebound.”',
+        'Tuffi orizzontali sui rimbalzi e 5 anelli','block','Dennis Rodman horizontal dive rebounds Bulls',
+        'Capelli fluo, abito da sposa alla presentazione del libro, wrestling WCW e viaggi surreali in Corea del Nord.',
+        ['Nel 1998 chiese 48 ore di vacanza a Las Vegas nel mezzo della stagione: Jordan dovette andarlo a riprendere in hotel.','Si presentò in abito da sposa a New York per promuovere la sua autobiografia.','Ha vinto 7 classifiche rimbalzi consecutive pur essendo alto solo 2,01 m.']),
+
+      mkB('artest','Metta World Peace','Ron Artest','1999–2017','USA','cult','Ala Piccola','37','2.01 m',
+        {primary:'#552583',secondary:'#FDB927',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',accessory:'ring'},
+        [76,84,100,94,92,84],'«Ringrazio il mio psichiatra per avermi aiutato a restare calmo!»','“I want to thank my psychiatrist!”',
+        'Tripla decisiva Gara 7 Finals 2010','three','Metta World Peace Game 7 2010 three pointer',
+        'Dalla rissa "Malice at the Palace" al cambio nome legale in "Pace nel Mondo", fino all\'anello coi Lakers.',
+        ['Durante la stagione da rookie fece domanda per lavorare part-time da Circuit City solo per avere lo sconto dipendenti!','Dopo Gara 7 delle Finals 2010 ringraziò in diretta mondiale il suo psichiatra e disse: «Kobe non mi passa mai la palla, stavolta me l\'ha passata!».','Ha cambiato legalmente nome prima in Metta World Peace e poi in Metta Sandiford-Artest.']),
+
+      mkB('rasheed','Rasheed Wallace','Sheed','1995–2013','USA','cult','Ala Grande','30','2.11 m',
+        {primary:'#1D42BA',secondary:'#C8102E',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',facialHair:'goatee',accessory:'headband'},
+        [88,88,96,90,92,86],'«La palla non mente mai! Ball don\'t lie!»','“Ball don’t lie!”',
+        'Record di 41 falli tecnici in una stagione','three','Rasheed Wallace Ball Dont Lie highlights',
+        'Talento immenso, campione NBA 2004 con Detroit e re assoluto dei falli tecnici.',
+        ['Detiene il record NBA di 41 falli tecnici in una singola stagione (2000–01).','Urlava «Ball don\'t lie!» ogni volta che un avversario sbagliava un tiro libero dopo un fischio contestato.','Fu espulso una volta per aver semplicemente fissato l\'arbitro in silenzio senza dire una parola.']),
+
+      mkB('whitechoc','Jason Williams','White Chocolate','1998–2011','USA','cult','Playmaker','55','1.85 m',
+        {primary:'#5A2D81',secondary:'#111827',accent:'#FFFFFF',skin:'#F5CFB6',hairStyle:'shaved',accessory:'tattoo'},
+        [92,76,88,64,82,100],'«Se un passaggio normale annoia il pubblico, inventane uno impossibile.»','“If a normal pass bores the crowd, invent an impossible one.”',
+        'L\'Elbow Pass (passaggio di gomito) 2000','pass','Jason Williams elbow pass Rookie Challenge 2000',
+        'Il playmaker più spettacolare degli anni 2000, capace di mandare in delirio le arene con un solo assist.',
+        ['Al Rookie Challenge 2000 inventò il leggendario passaggio no-look colpendo la palla col gomito dietro la schiena.','Fu compagno di squadra al liceo della leggenda NFL Randy Moss.','Nel 2006 vinse comunque l\'anello NBA da playmaker titolare dei Miami Heat.']),
+
+      mkB('muggsy','Muggsy Bogues','Muggsy','1987–2001','USA','cult','Playmaker','1','1.60 m',
+        {primary:'#00788C',secondary:'#1D1160',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'short',accessory:'none'},
+        [90,82,55,58,100,92],'«L\'altezza non misura la grandezza del cuore.»','“Height doesn’t measure the size of your heart.”',
+        'Stoppata su Patrick Ewing da 1,60 m','handle','Muggsy Bogues blocks Patrick Ewing highlights',
+        'Il giocatore più basso della storia NBA (1,60 m), co-protagonista di Space Jam e incubo dei palleggiatori.',
+        ['Nonostante il metro e sessanta, riuscì a stoppare il gigante Patrick Ewing (2,13 m)!','Ha giocato ben 14 stagioni in NBA con un rapporto assist/palle perse tra i migliori di sempre.','Recitò in "Space Jam" accanto a Michael Jordan come una delle 5 stelle derubate del talento.']),
+
+      mkB('spud','Spud Webb','Spud','1985–1998','USA','cult','Playmaker','4','1.68 m',
+        {primary:'#E03A3E',secondary:'#FDB927',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',accessory:'none'},
+        [80,78,60,72,94,98],'«Non importa quanto sei basso, conta quanto in alto salti.»','“It’s not how tall you are, it’s how high you fly.”',
+        'Vittoria allo Slam Dunk Contest 1986','dunk','Spud Webb 1986 Slam Dunk Contest',
+        'Stupì il mondo intero vincendo la gara delle schiacciate NBA dall\'alto del suo 1,68 m.',
+        ['Nel 1986 batté il suo compagno Dominique Wilkins allo Slam Dunk Contest lasciando tutti a bocca aperta.','Aveva un\'elevazione verticale da fermo di oltre 115 centimetri.','In Italia giocò anche una breve e amatissima parentesi alla Scaligera Verona nel 1997.']),
+
+      mkB('manute','Manute Bol','The Dinka Dunker','1985–1995','Mondo','cult','Centro','10','2.31 m',
+        {primary:'#002B5C',secondary:'#E31837',accent:'#FFFFFF',skin:'#3B2214',hairStyle:'shaved',accessory:'none'},
+        [72,62,74,88,96,88],'«Ho giocato a basket per poter aiutare il mio popolo in Sudan.»','“I played basketball to help my people in Sudan.”',
+        '6 triple in un tempo da 2,31 m (1993)','block','Manute Bol 6 three pointers in one half',
+        'Il giocatore più alto della storia NBA (a pari merito), filantropo instancabile che donò quasi tutto al Sudan.',
+        ['È l\'unico giocatore nella storia NBA ad aver chiuso la carriera con più stoppate (2.086) che punti (1.599).','Nel 1993 segnò incredibilmente 6 triple in un solo tempo contro Phoenix con una parabola altissima.','Donò quasi tutti i suoi guadagni NBA per costruire scuole e ospedali in Sud Sudan.']),
+
+      mkB('jrsmith','J.R. Smith','Henny God','2004–2020','USA','cult','Guardia','5','1.98 m',
+        {primary:'#860038',secondary:'#FDBB30',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',facialHair:'full',accessory:'tattoo'},
+        [64,80,98,82,80,92],'«Pensavo fossimo in vantaggio!»','“I thought we were ahead!”',
+        'La fuga col punteggio sbagliato — Finals 2018','three','JR Smith 2018 Finals Game 1 mistake',
+        'Due anelli NBA, settimane a petto nudo dopo il titolo 2016 e oggi studente universitario di golf.',
+        ['In Gara 1 delle Finals 2018 prese il rimbalzo decisivo e corse via pensando che Cleveland fosse avanti.','Dopo il titolo 2016 restò a petto nudo per giorni tanto che Obama chiese a coach Lue di fargli mettere una maglietta.','Dopo il ritiro si è iscritto al college giocando nella squadra universitaria di golf con ottimi voti.']),
+
+      mkB('lance','Lance Stephenson','Born Ready','2010–2022','USA','cult','Guardia','1','1.96 m',
+        {primary:'#002D62',secondary:'#FDBB30',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',facialHair:'goatee',accessory:'none'},
+        [72,74,100,82,84,96],'«Faccio qualsiasi cosa per entrare nella testa dell\'avversario.»','“I’ll do anything to get in their head.”',
+        'Il soffio nell\'orecchio a LeBron (2014)','handle','Lance Stephenson blows in LeBron ear 2014',
+        'Re dell\'air guitar dopo ogni tripla e provocatore seriale dei playoff NBA.',
+        ['Durante le finali di Conference 2014 soffiò dolcemente nell\'orecchio di LeBron James generando un meme eterno.','Esultava dopo ogni tripla suonando una chitarra elettrica immaginaria (Air Guitar).','Qualche anno dopo diventò compagno di squadra di LeBron ai Lakers tra le risate generali.']),
+
+      mkB('arenas','Gilbert Arenas','Agent Zero','2001–2012','USA','cult','Playmaker','0','1.93 m',
+        {primary:'#002B5C',secondary:'#C4CED4',accent:'#B4975A',skin:'#6D442E',hairStyle:'short',facialHair:'goatee',accessory:'none'},
+        [82,94,98,80,82,94],'«Hibachi! Sono bollente come una piastra giapponese!»','“Hibachi!”',
+        'Tiro da 3 girandosi prima che entri','three','Gilbert Arenas turns around before shot goes in',
+        'Scorer esplosivo da 60 punti al Madison Square Garden, poi squalificato per il famoso episodio nello spogliatoio.',
+        ['Si voltò verso il pubblico con le braccia alzate prima ancora che il suo tiro sulla sirena entrasse nel canestro.','Scelse il numero 0 perché gli dissero che avrebbe giocato zero minuti al college.','Oggi conduce uno dei podcast di basket più seguiti e provocatori d\'America.']),
+
+      mkB('sprewell','Latrell Sprewell','Spree','1992–2005','USA','cult','Guardia','8','1.96 m',
+        {primary:'#006BB6',secondary:'#F58426',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'braids',facialHair:'goatee',accessory:'none'},
+        [76,84,98,86,88,88],'«Ho una famiglia da sfamare!»','“I’ve got my family to feed!”',
+        'Rifiuto del contratto da 21 milioni (2004)','dunk','Latrell Sprewell Knicks highlights',
+        'Giocatore elettrico amatissimo al Madison Square Garden, ma celebre per scelte clamorose fuori dal campo.',
+        ['Nel 2004 rifiutò un rinnovo da 21 milioni di dollari dicendo «Ho una famiglia da sfamare», finendo senza squadra.','Nel 1997 aggredì il suo allenatore P.J. Carlesimo venendo squalificato per 68 partite.','Nel 1999 trascinò comunque i Knicks dall\'ottavo posto fino alle NBA Finals.']),
+
+      mkB('scalabrine','Brian Scalabrine','White Mamba','2001–2012','USA','cult','Ala Grande','44','2.06 m',
+        {primary:'#007A33',secondary:'#FFFFFF',accent:'#BA9653',skin:'#F6D3BC',hairStyle:'short',hairColor:'#EA580C',accessory:'ring'},
+        [82,66,76,70,95,88],'«Sono più vicino a LeBron James di quanto tu sia vicino a me.»','“I’m closer to LeBron than you are to me.”',
+        'La "Scallenge" 1-vs-1 contro i tifosi','three','Brian Scalabrine Scallenge 1v1 fans',
+        'Idolo assoluto del pubblico di Boston, campione NBA 2008 e difensore dell\'onore dei panchinari.',
+        ['Nel 2013 sfidò 1-contro-1 i migliori giocatori amatoriali di Boston nella "Scallenge" vincendo 44-6 in totale!','La sua frase «Sono più vicino a LeBron di quanto tu sia vicino a me» è la legge aurea dello sport.','Durante la pandemia giocò persino nella Benetton Treviso in Italia diventando un idolo locale.']),
+
+      mkB('boban','Boban Marjanović','Bobinator','2006–oggi','Europa','cult','Centro','51','2.24 m',
+        {primary:'#00538C',secondary:'#FFFFFF',accent:'#111827',skin:'#F5CFB6',hairStyle:'short',hairColor:'#3B281E',accessory:'none'},
+        [80,70,68,96,94,90],'«Se posso far sorridere qualcuno in arena, ho già vinto.»','“If I can make someone smile in the arena, I already won.”',
+        'Schiacciata senza quasi saltare e John Wick 3','dunk','Boban Marjanovic John Wick and NBA funny moments',
+        'Il gigante più buono e simpatico del basket, attore in "John Wick 3" e miglior amico di Tobias Harris.',
+        ['Ha recitato nella scena di combattimento in biblioteca contro Keanu Reeves in "John Wick 3".','Ha sbagliato volontariamente un tiro libero a Los Angeles per regalare panini al pollo gratis a tutto lo stadio avversario!','Con le sue mani enormi fa sembrare un pallone da basket grande come una mela.']),
+
+      mkB('tacko','Tacko Fall','Tacko Tuesday','2019–oggi','Mondo','cult','Centro','99','2.29 m',
+        {primary:'#007A33',secondary:'#FFFFFF',accent:'#111827',skin:'#4E2F1E',hairStyle:'short',accessory:'none'},
+        [78,60,64,95,92,90],'«Quando entro al TD Garden sembra gara 7 delle Finals.»','“When I check in at TD Garden it feels like Game 7.”',
+        'Ovazioni da superstar a Boston','block','Tacko Fall TD Garden crowd reaction',
+        'Laureato in ingegneria informatica, amato come una rockstar dai tifosi dei Celtics.',
+        ['Ogni volta che si alzava dalla panchina a Boston, l\'intero TD Garden esplodeva in cori «We want Tacko!».','Al college si è laureato in Computer Science sognando di lavorare come ingegnere.','È arrivato vicino a essere votato titolare all\'All-Star Game 2020 grazie al voto popolare.']),
+
+      mkB('dawkins','Darryl Dawkins','Chocolate Thunder','1975–1996','USA','cult','Centro','53','2.11 m',
+        {primary:'#006BB6',secondary:'#ED174C',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'short',facialHair:'mustache',accessory:'none'},
+        [70,74,94,98,84,98],'«Vengo dal pianeta Lovetron per spaccare i tabelloni.»','“I’m from Planet Lovetron to shatter backboards.”',
+        'Due tabelloni mandati in frantumi in 22 giorni (1979)','dunk','Darryl Dawkins breaks backboard 1979',
+        'Dava nomi assurdi alle sue schiacciate e chiuse la carriera da idolo amatissimo in Italia (Torino, Milano, Forlì).',
+        ['Mandò in mille pezzi due tabelloni NBA nel giro di tre settimane nel 1979 costringendo la lega a inventare il ferro snodabile.','Stevie Wonder in persona gli diede il soprannome "Chocolate Thunder".','Giocò 5 anni in Italia dove era adorato dai tifosi per il suo sorriso e le schiacciate.']),
+
+      mkB('maravich','Pete Maravich','Pistol Pete','1970–1980','USA','cult','Guardia','44','1.96 m',
+        {primary:'#002B5C',secondary:'#F9A01B',accent:'#00471B',skin:'#F6D3BC',hairStyle:'long',hairColor:'#4A3423',accessory:'none'},
+        [98,90,82,66,92,100],'«Non voglio giocare 10 anni in NBA e morire d\'infarto a 40.»','“I don’t want to play 10 years in the NBA and die of a heart attack at 40.”',
+        'Passaggi dietro la schiena e 44,2 punti di media al college','handle','Pistol Pete Maravich highlights passing',
+        'Il mago bianco degli anni \'70: palleggiava fuori dal finestrino dell\'auto in corsa e giocava nel futuro.',
+        ['A LSU segnò 44,2 punti di media in tre anni SENZA linea del tiro da tre punti.','Nel 1974 fece la celebre profezia sui 10 anni di NBA e morì davvero a 40 anni su un campetto (per un difetto congenito al cuore).','Le sue finte di passaggio hanno anticipato Magic Johnson e Jason Williams di vent\'anni.']),
+
+      mkB('naterob','Nate Robinson','Krypto-Nate','2005–2018','USA','cult','Playmaker','4','1.75 m',
+        {primary:'#006BB6',secondary:'#F58426',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',accessory:'headband'},
+        [72,82,88,80,94,98],'«Non importa quanto sei grande, io ti salto sopra.»','“No matter how big you are, I’ll jump over you.”',
+        '3 Slam Dunk Contest vinti saltando Dwight Howard','dunk','Nate Robinson jumps over Dwight Howard 2009',
+        'Unico giocatore nella storia a vincere 3 gare delle schiacciate NBA (in soli 1,75 m).',
+        ['Nel 2009 vestito di verde "Kryptonite" saltò letteralmente sopra Dwight Howard (2,08 m) per vincere il Dunk Contest.','Riuscì persino a stoppare il gigante Yao Ming (2,29 m) in una partita NBA.','Nei playoff 2013 segnò 23 punti nel solo quarto periodo con i Bulls contro Brooklyn.']),
+
+      mkB('swaggyp','Nick Young','Swaggy P','2007–2018','USA','cult','Guardia','0','2.01 m',
+        {primary:'#552583',secondary:'#FDB927',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'curls',facialHair:'goatee',accessory:'ring'},
+        [58,72,96,76,72,94],'«Io sono Swaggy P, il mio lavoro è fare spettacolo.»','“I’m Swaggy P, my job is entertainment.”',
+        'Esultanza sulla tripla che esce dal ferro','three','Nick Young celebrates missed three pointer',
+        'Volto del meme "Confused Nick Young" e protagonista di uno dei blooper più famosi della NBA.',
+        ['Nel 2014 tirò una tripla, si voltò esultando a braccia alzate... ma la palla girò sul ferro e uscì!','La sua faccia perplessa con i punti interrogativi è uno dei meme più usati su Internet.','Nonostante tutto, nel 2018 ha vinto un anello NBA con i Golden State Warriors.']),
+
+      mkB('mcgee','JaVale McGee','Pierre','2008–oggi','USA','cult','Centro','7','2.13 m',
+        {primary:'#1D428A',secondary:'#FFC72C',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',facialHair:'full',accessory:'ring'},
+        [62,64,95,94,82,88],'«Ridete pure su Shaqtin\' a Fool, io ho 3 anelli e un oro olimpico!»','“Laugh on Shaqtin’ a Fool all you want, I’ve got 3 rings!”',
+        'Re di Shaqtin\' a Fool diventato 3 volte campione NBA','block','JaVale McGee Shaqtin a Fool and Warriors dunks',
+        'Due volte MVP di "Shaqtin\' a Fool", si è riscattato vincendo 3 anelli NBA e l\'oro a Tokyo 2020.',
+        ['Una volta provò a schiacciare staccando dalla linea del tiro libero durante una vera partita NBA.','In un\'altra gara corse in difesa lasciando i compagni in attacco pensando che l\'azione fosse finita.','Ha vinto comunque 3 titoli NBA (Warriors e Lakers) e una medaglia d\'oro olimpica.']),
+
+      mkB('marbury','Stephon Marbury','Starbury','1996–2018','USA','cult','Playmaker','3','1.88 m',
+        {primary:'#006BB6',secondary:'#F58426',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'shaved',accessory:'tattoo'},
+        [80,82,94,78,84,92],'«Voglio che ogni bambino possa comprarsi le mie scarpe a 15 dollari.»','“I want every kid to afford my sneakers for $15.”',
+        '3 titoli in Cina e statua di bronzo a Pechino','handle','Stephon Marbury China statue and Knicks',
+        'Lanciò scarpe NBA da 15 dollari per i ragazzi poveri e divenne una divinità sportiva in Cina.',
+        ['A Pechino gli hanno dedicato una statua di bronzo, un museo e persino un francobollo ufficiale!','Le sue scarpe "Starbury" da 14,98 dollari hanno permesso a milioni di famiglie di evitare prezzi folli.','Nel 2009 fece una diretta streaming di 24 ore diventata un cult dell\'era pre-Twitch.']),
+
+      mkB('kemp','Shawn Kemp','Reign Man','1989–2003','USA','cult','Ala Grande','40','2.08 m',
+        {primary:'#00653A',secondary:'#FFC200',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'short',accessory:'none'},
+        [76,82,84,100,86,99],'«Quando Gary Payton alza la palla, io volo.»','“When Gary Payton lobs it, I fly.”',
+        'The Lister Blister — schiacciata e dito puntato','dunk','Shawn Kemp Lister Blister dunk 1992',
+        'La schiacciata più feroce degli anni \'90 nei mitici Seattle SuperSonics insieme a Gary Payton.',
+        ['Dopo aver schiacciato su Alton Lister nel 1992 lo indicò con entrambe le mani a terra: esultanza iconica.','Entrò in NBA nel 1989 senza aver mai giocato una sola partita universitaria.','Nel 2008 firmò clamorosamente per la Premiata Montegranaro in Serie A italiana (senza poi esordire).']),
+
+      mkB('muresan','Gheorghe Mureșan','Ghiță','1991–2000','Europa','cult','Centro','77','2.31 m',
+        {primary:'#002B5C',secondary:'#E31837',accent:'#FFFFFF',skin:'#F4CCB0',hairStyle:'short',hairColor:'#241B15',accessory:'none'},
+        [74,66,68,94,88,82],'«Il mio profumo? Si chiama "My Giant".»','“Want to smell like me?”',
+        'Most Improved Player 1996 da 2,31 m','hook','Gheorghe Muresan My Giant and NBA highlights',
+        'Il giocatore più alto nella storia NBA insieme a Manute Bol, protagonista del film "My Giant" con Billy Crystal.',
+        ['Ha recitato da protagonista nel film hollywoodiano "My Giant" (1998) insieme a Billy Crystal.','Vinse il premio di Giocatore più migliorato dell\'NBA nel 1996 tirando con quasi il 60% dal campo.','Apparve anche nel videoclip "My Name Is" di Eminem.']),
+
+      mkB('pozzecco','Gianmarco Pozzecco','La Mosca Atomica','1991–2010','Italia','cult','Playmaker','4','1.80 m',
+        {primary:'#2563EB',secondary:'#FFFFFF',accent:'#CE1141',skin:'#F2C9AC',hairStyle:'spiky',hairColor:'#4A3423',accessory:'none'},
+        [88,84,100,62,100,98],'«Io il basket lo vivo con il cuore in mano, altrimenti smetto.»','“I live basketball with my heart in my hands.”',
+        'Argento olimpico 2004 e corse pazze da CT','pass','Gianmarco Pozzecco argento Atene 2004 e CT Italia',
+        'Genio anarchico dello Scudetto di Varese \'99 e CT più emotivo d\'Europa.',
+        ['Da CT agli Europei 2022 fu espulso contro la Serbia, abbracciò tutti piangendo e poi saltò in braccio a Giannis nei corridoi!','Nel 1999 guidò i "Roosters" di Varese a uno Scudetto leggendario con i capelli tinti di rosso.','Con la sua energia trascinò l\'Italia allo storico argento olimpico di Atene 2004.']),
+
+      mkB('belinelli','Marco Belinelli','Beli','2002–oggi','Italia','cult','Guardia','3','1.96 m',
+        {primary:'#111827',secondary:'#FFFFFF',accent:'#F59E0B',skin:'#F0C5A7',hairStyle:'short',hairColor:'#241B15',facialHair:'stubble',accessory:'ring'},
+        [86,92,66,70,92,94],'«Ho sempre sognato tiri impossibili fuori equilibrio.»','“I always dreamed of impossible off-balance shots.”',
+        'Vittoria al Three-Point Contest 2014 e Anello Spurs','three','Marco Belinelli 2014 Three Point Contest Spurs',
+        'Unico italiano ad aver vinto l\'anello NBA (2014) e re dei tiri pazzi in caduta laterale.',
+        ['Nel 2014 vinse sia la gara del tiro da 3 all\'All-Star Game sia il titolo NBA con i San Antonio Spurs.','I suoi tiri da 3 punti in squilibrio totale sono studiati come miracoli di fisica applicata.','Tornato in Italia alla Virtus Bologna ha vinto subito lo Scudetto da capitano.']),
+
+      // ==================== 🤡 BUST & METEORE (20) ====================
+      mkB('bennett','Anthony Bennett','La #1 Misteriosa','2013–2023','Mondo','bust','Ala Grande','15','2.03 m',
+        {primary:'#860038',secondary:'#FDBB30',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'short',accessory:'none'},
+        [45,35,60,72,50,42],'«Nessuno si aspettava il mio nome alla numero 1, nemmeno io.»','“Nobody expected my name at #1, not even me.”',
+        '0 su 15 al tiro nelle prime 4 gare NBA','flop','Anthony Bennett Cavs highlights bust story',
+        'Scelta #1 assoluta del Draft 2013 più sorprendente della storia moderna, durato appena 4 stagioni in NBA.',
+        ['Quando David Stern chiamò il suo nome alla #1 nel 2013, gli analisti TV restarono letteralmente senza parole.','Sbagliò i primi 15 tiri dal campo della sua carriera NBA segnando il primo canestro solo alla 5ª partita.','Nel 2017 riuscì comunque a vincere un\'Eurolega col Fenerbahçe (giocando pochissimi minuti).']),
+
+      mkB('milicic','Darko Miličić','The Human Victory Cigar','2003–2012','Europa','bust','Centro','31','2.13 m',
+        {primary:'#1D42BA',secondary:'#C8102E',accent:'#FFFFFF',skin:'#F5CFB6',hairStyle:'short',hairColor:'#4A3423',accessory:'ring'},
+        [52,40,86,84,48,45],'«Adesso coltivo mele in Serbia e sono molto più felice.»','“Now I farm apples in Serbia and I’m much happier.”',
+        'Scelto alla #2 davanti a Carmelo, Bosh e Wade','flop','Darko Milicic 2003 Draft Pistons story',
+        'Scelto subito dopo LeBron nel Draft 2003, vinse l\'anello da rookie senza giocare, poi kickboxer e agricoltore.',
+        ['Fu chiamato alla #2 nel leggendario Draft 2003 davanti a Carmelo Anthony, Chris Bosh e Dwyane Wade.','I tifosi di Detroit lo chiamavano "Human Victory Cigar" perché entrava solo quando la partita era già vinta.','Dopo il ritiro ha provato la kickboxing e oggi gestisce con successo enormi meleti in Serbia.']),
+
+      mkB('kwame','Kwame Brown','La Scelta di Jordan','2001–2013','USA','bust','Centro','5','2.11 m',
+        {primary:'#002B5C',secondary:'#C4CED4',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'shaved',accessory:'none'},
+        [48,42,72,86,58,40],'«Avevo 18 anni e Michael Jordan mi urlava contro ogni giorno!»','“I was 18 and Michael Jordan yelled at me every day!”',
+        'Primo liceale #1 assoluto al Draft (2001)','flop','Kwame Brown Stephen A Smith rant story',
+        'Scelto alla #1 da Michael Jordan, restò comunque 12 anni in NBA ma è celebre per il monologo furioso di Stephen A. Smith.',
+        ['Fu il primo giocatore scelto direttamente dal liceo con la prima chiamata assoluta nel 2001.','Il monologo di Stephen A. Smith «Kwame Brown is a bonafide scrub!» è un classico della TV americana.','Nonostante le critiche, giocò 12 stagioni in NBA guadagnando oltre 60 milioni di dollari.']),
+
+      mkB('oden','Greg Oden','Il Gigante Sfortunato','2007–2016','USA','bust','Centro','52','2.13 m',
+        {primary:'#E03A3E',secondary:'#111827',accent:'#FFFFFF',skin:'#4E2F1E',hairStyle:'short',accessory:'none'},
+        [68,55,35,95,78,52],'«Sarò ricordato come il più grande bust, ma le mie ginocchia non hanno retto.»','“I’ll be remembered as a bust, my knees just gave out.”',
+        'Scelto alla #1 davanti a Kevin Durant (2007)','flop','Greg Oden Trail Blazers story',
+        'Fenomeno assoluto al college, fermato da una serie tragica di interventi alle ginocchia.',
+        ['Nel 2007 i Blazers lo scelsero alla #1 davanti a Kevin Durant: aveva una gamba leggermente più corta dell\'altra.','Giocò solo 105 partite in tutta la sua carriera NBA a causa di 5 operazioni alle ginocchia.','Con grande dignità si è laureato a Ohio State diventando allenatore e mentore per i giovani.']),
+
+      mkB('bowie','Sam Bowie','Prima di Jordan','1984–1995','USA','bust','Centro','31','2.16 m',
+        {primary:'#E03A3E',secondary:'#111827',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'short',accessory:'none'},
+        [64,56,30,84,74,50],'«Non è colpa mia se Portland aveva già Drexler!»','“It’s not my fault Portland already had Drexler!”',
+        'La scelta #2 del Draft 1984 prima di MJ','flop','Sam Bowie 1984 Draft Portland story',
+        'Buon centro NBA da 11 punti di media, ma condannato dalla storia a essere il nome chiamato subito prima di Michael Jordan.',
+        ['Nel Draft 1984 Portland lo chiamò alla #2 lasciando Michael Jordan ai Chicago Bulls alla #3.','Nascose ai medici dei Blazers il dolore alla tibia durante le visite pur di essere scelto alto.','Dopo il ritiro è diventato un apprezzato allevatore di cavalli da corsa in Kentucky.']),
+
+      mkB('olowokandi','Michael Olowokandi','The Kandi Man','1998–2007','Mondo','bust','Centro','34','2.13 m',
+        {primary:'#C8102E',secondary:'#1D428A',accent:'#FFFFFF',skin:'#4E2F1E',hairStyle:'shaved',accessory:'none'},
+        [46,44,68,88,52,46],'«Ho iniziato a giocare a basket a 17 anni, cosa pretendevate?»','“I started playing basketball at 17!”',
+        'Scelta #1 1998 davanti a Dirk, Pierce e Carter','flop','Michael Olowokandi Clippers Draft 1998',
+        'Scelto alla #1 dai Clippers nel 1998, diventò il simbolo della maledizione della franchigia negli anni \'90.',
+        ['Fu chiamato alla #1 nel 1998 davanti a Dirk Nowitzki, Vince Carter e Paul Pierce.','Nel 1999 durante il lockout NBA giocò anche una breve parentesi alla Kinder Virtus Bologna.','Nonostante la stazza, chiuse la carriera con appena il 43% al tiro dal campo (bassissimo per un centro).']),
+
+      mkB('thabeet','Hasheem Thabeet','Il Gigante della Tanzania','2009–2014','Mondo','bust','Centro','34','2.21 m',
+        {primary:'#5D76A9',secondary:'#12173F',accent:'#F5B112',skin:'#3B2214',hairStyle:'short',accessory:'none'},
+        [44,38,58,86,55,44],'«Ero alto 2,21 m e tutti pensavano fossi il nuovo Mutombo.»','“I was 7’3” and everyone thought I was the next Mutombo.”',
+        'Scelta #2 2009 davanti a Harden e Curry','flop','Hasheem Thabeet 2009 Draft Grizzlies',
+        'Primo tanzaniano in NBA, scelto alla #2 del 2009 prima di James Harden e Stephen Curry.',
+        ['Fu il primo giocatore scelto tra i primi 2 del Draft a essere spedito in D-League già da rookie.','Nel Draft 2009 Memphis lo scelse alla #2 lasciando passare Harden (#3) e Stephen Curry (#7).','Dopo l\'NBA ha girato il mondo giocando in Giappone, Taiwan e Cina.']),
+
+      mkB('bargnani','Andrea Bargnani','Il Mago','2003–2017','Italia','bust','Ala Grande','7','2.13 m',
+        {primary:'#CE1141',secondary:'#111827',accent:'#FFFFFF',skin:'#F4CCB0',hairStyle:'short',hairColor:'#3B281E',accessory:'none'},
+        [72,62,74,78,52,66],'«È pallacanestro, non pallarimbalzo!»','“It’s called basketball, not rebound-ball!”',
+        'Tiro da 3 sulla sirena... da rimonta sbagliata ai Knicks','flop','Andrea Bargnani Primo Pasta and Knicks shot',
+        'Unico europeo #1 assoluto al Draft prima di Wembanyama, talento puro ma allergico ai rimbalzi e celebre per gli spot della pasta.',
+        ['Nel 2006 diventò il primo europeo della storia scelto con la #1 assoluta al Draft NBA.','A Toronto girò uno spot TV cult per "Primo Pasta" che i tifosi canadesi ricordano ancora oggi.','Ai Knicks tirò una tripla folle a 15 secondi dalla fine quando New York era già in vantaggio, facendo infuriare il Madison Square Garden.']),
+
+      mkB('morrison','Adam Morrison','Ammo','2006–2012','USA','bust','Ala Piccola','35','2.03 m',
+        {primary:'#F95602',secondary:'#1D1160',accent:'#FFFFFF',skin:'#F6D3BC',hairStyle:'long',hairColor:'#3B281E',facialHair:'mustache',accessory:'ring'},
+        [66,68,78,58,76,72],'«Ho vinto due anelli NBA senza quasi sudare.»','“I won two NBA rings barely breaking a sweat.”',
+        'Baffi anni \'70, lacrime a Gonzaga e 2 anelli Lakers','flop','Adam Morrison Gonzaga and Lakers rings',
+        'Fenomeno universitario coi baffi da rocker, finito in NBA come talismano da panchina dei Lakers di Kobe.',
+        ['Fu scelto alla #3 da Michael Jordan nel 2006 dopo aver segnato 28 punti di media al college.','Vinse due anelli NBA con i Lakers (2009 e 2010) giocando pochissimi minuti ma restando un idolo dello spogliatoio.','I compagni scherzavano spesso sul fatto che si facesse pochissime docce durante i ritiri.']),
+
+      mkB('jimmer','Jimmer Fredette','Jimmer Mania','2011–oggi','USA','bust','Playmaker','32','1.88 m',
+        {primary:'#5A2D81',secondary:'#FFFFFF',accent:'#111827',skin:'#F6D3BC',hairStyle:'short',hairColor:'#5A412C',accessory:'none'},
+        [72,80,70,56,80,86],'«In Cina mi chiamano "Il Dio Solitario".»','“In China they call me The Lonely Master.”',
+        '75 punti in una partita in Cina','three','Jimmer Fredette 75 points China highlights',
+        'Fenomeno mediatico NCAA ("Jimmer Mania"), faticò in NBA ma diventò una leggenda in Cina e nel 3×3 olimpico.',
+        ['In Cina con gli Shanghai Sharks segnò 75 punti in una sola partita ricevendo il soprannome "The Lonely Master".','Scelto alla #10 nel 2011 davanti a Klay Thompson e Kawhi Leonard.','Ha rappresentato gli Stati Uniti nel basket 3×3 alle Olimpiadi di Parigi 2024.']),
+
+      mkB('weis','Frédéric Weis','Big Fred','1995–2011','Europa','bust','Centro','15','2.18 m',
+        {primary:'#006BB6',secondary:'#F58426',accent:'#FFFFFF',skin:'#F5CFB6',hairStyle:'short',hairColor:'#4A3423',accessory:'none'},
+        [62,50,65,86,76,48],'«Vince Carter ha scoperto che la gente può volare... sopra di me.»','“Vince Carter proved humans can fly... right over me.”',
+        'Le Dunk de la Mort — Sydney 2000','flop','Vince Carter dunk over Frederic Weis Sydney 2000',
+        'Scelto alla #15 dai Knicks nel 1999 senza mai giocare in NBA, celebre suo malgrado per la schiacciata di Vince Carter.',
+        ['Alle Olimpiadi di Sydney 2000 Vince Carter lo scavalcò letteralmente a gambe divaricate per schiacciare: la stampa francese lo chiamò "Le Dunk de la Mort".','I tifosi dei Knicks fischiarono la sua scelta al Draft \'99 perché volevano l\'eroe locale Ron Artest.','Ha sempre affrontato quel poster leggendario con grande sportività e autoironia.']),
+
+      mkB('skita','Nikoloz Tskitishvili','Skita','2002–2018','Europa','bust','Ala Grande','22','2.13 m',
+        {primary:'#0E2240',secondary:'#FEC524',accent:'#FFFFFF',skin:'#F4CCB0',hairStyle:'short',hairColor:'#241B15',accessory:'none'},
+        [50,42,68,74,56,48],'«Tutti cercavano il nuovo Dirk Nowitzki, ma io ero solo un ragazzo di 19 anni.»','“Everyone wanted the next Dirk, I was just a 19-year-old kid.”',
+        'Scelta #5 al Draft 2002 dopo 6 punti di media a Treviso','flop','Nikoloz Tskitishvili Nuggets 2002 Draft',
+        'Chiamato alla #5 da Denver nell\'ondata "caccia al nuovo Nowitzki", chiuse con 2,9 punti di media in NBA.',
+        ['Prima del Draft 2002 segnava appena 6 punti a partita dalla panchina alla Benetton Treviso!','Fu scelto alla #5 davanti ad Amar\'e Stoudemire e Caron Butler.','Chiuse la carriera NBA con il 30,4% dal campo prima di girare 10 campionati tra Europa e Asia.']),
+
+      mkB('araujo','Rafael Araújo','Babby','2004–2013','Mondo','bust','Centro','55','2.11 m',
+        {primary:'#CE1141',secondary:'#111827',accent:'#FFFFFF',skin:'#D9A17C',hairStyle:'shaved',accessory:'none'},
+        [44,38,66,86,62,42],'«Sono finito alla #8 quando gli esperti mi davano al secondo giro.»','“I went #8 when mock drafts had me in the second round.”',
+        'Scelto alla #8 dai Raptors davanti a Iguodala (2004)','flop','Rafael Araujo Raptors 2004 Draft bust',
+        'Una delle scelte più contestate nella storia dei Toronto Raptors: duro fisicamente ma spaesato in NBA.',
+        ['Nel 2004 i Raptors lo chiamarono alla #8 lasciando passare Andre Iguodala (#9) e Al Jefferson.','Aveva già 24 anni il giorno del Draft, ma faticava a tenere il ritmo NBA.','Giocò appena 3 stagioni in NBA con 2,8 punti di media prima di tornare in Brasile.']),
+
+      mkB('sunyue','Sun Yue','Il Magic Cinese','2007–2021','Mondo','bust','Guardia','9','2.06 m',
+        {primary:'#552583',secondary:'#FDB927',accent:'#FFFFFF',skin:'#F2C9AC',hairStyle:'short',hairColor:'#141414',accessory:'ring'},
+        [64,50,62,74,66,60],'«Ho giocato 28 minuti in NBA, ma ho un anello coi Lakers!»','“I played 28 NBA minutes, and I still got a Lakers ring!”',
+        'Anello NBA 2009 con soli 6 punti totali in carriera','flop','Sun Yue Lakers 2009 championship',
+        'Unico giocatore cinese con un anello NBA (insieme a Mengke Bateer), segnando 6 punti in tutta la carriera NBA.',
+        ['Nella stagione 2008–09 giocò appena 10 partite e 28 minuti totali, ma vinse l\'anello NBA con Kobe e Gasol.','Alle Olimpiadi di Pechino 2008 riuscì a stoppare Dwight Howard e Carmelo Anthony.','In Cina è comunque diventato una leggenda vincendo due titoli CBA.']),
+
+      mkB('bhullar','Sim Bhullar','Il Primo Indiano NBA','2014–oggi','Mondo','bust','Centro','32','2.26 m',
+        {primary:'#5A2D81',secondary:'#FFFFFF',accent:'#111827',skin:'#8C583A',hairStyle:'short',facialHair:'full',accessory:'none'},
+        [54,48,60,94,64,58],'«Ho aperto una porta storica per un miliardo di persone.»','“I opened a historic door for a billion people.”',
+        '3 minuti in NBA e 2 punti storici coi Kings','flop','Sim Bhullar Kings NBA debut highlights',
+        'Primo giocatore di origine indiana a scendere in campo in NBA: 2,26 m per 163 chili.',
+        ['Giocò appena 3 partite e 3 minuti totali con i Sacramento Kings nel 2015, segnando 2 punti.','Pesava circa 163 kg, diventando uno dei giocatori più pesanti mai visti su un parquet NBA.','Oggi è una superstar dominante nel campionato di Taiwan.']),
+
+      mkB('eddycurry','Eddy Curry','Baby Shaq','2001–2013','USA','bust','Centro','34','2.13 m',
+        {primary:'#006BB6',secondary:'#F58426',accent:'#FFFFFF',skin:'#5C3824',hairStyle:'shaved',accessory:'ring'},
+        [54,52,82,94,50,56],'«Mi chiamavano Baby Shaq, poi il peso e le pressioni mi hanno travolto.»','“They called me Baby Shaq, then the pressure hit.”',
+        'Scambiato ai Knicks per due prime scelte (Aldridge e Noah)','flop','Eddy Curry Knicks trade story',
+        'Scelto alla #4 direttamente dal liceo, protagonista dello scambio più costoso della storia dei Knicks, poi anello 2012 a Miami.',
+        ['Per prenderlo da Chicago, i Knicks cedettero scelte che diventarono LaMarcus Aldridge e Joakim Noah.','Soffrì di gravi problemi di peso ma nel 2012 riuscì a vincere un anello NBA dalla panchina dei Miami Heat.','Nel 2006–07 aveva comunque segnato quasi 20 punti di media a New York.']),
+
+      mkB('bensimmons','Ben Simmons','The Young Socialite','2016–oggi','Mondo','bust','Playmaker','10','2.08 m',
+        {primary:'#006BB6',secondary:'#ED174C',accent:'#FFFFFF',skin:'#B57B54',hairStyle:'short',facialHair:'stubble',accessory:'none'},
+        [86,30,90,92,42,74],'«Preferisco passare il pallone anche da sotto canestro.»','“I’d rather pass the ball even right under the rim.”',
+        'La schiacciata rifiutata su Trae Young — Gara 7 2021','flop','Ben Simmons passed up dunk Trae Young 2021',
+        'Rookie of the Year e 3 volte All-Star, poi bloccato da un rifiuto psicologico per il tiro e infortuni alla schiena.',
+        ['In Gara 7 dei playoff 2021 si trovò solo sotto canestro con Trae Young davanti e passò la palla invece di schiacciare.','In 6 stagioni NBA ha segnato appena 5 tiri da tre punti in totale.','È stato protagonista di uno degli scioperi contrattuali più lunghi della storia recente NBA.']),
+
+      mkB('fultz','Markelle Fultz','Il Mistero della Spalla','2017–oggi','USA','bust','Playmaker','20','1.93 m',
+        {primary:'#0077C0',secondary:'#111827',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'short',accessory:'none'},
+        [74,58,64,78,80,72],'«Ho dovuto reimparare a tirare da zero, ma non ho mollato.»','“I had to relearn how to shoot from scratch, and I never quit.”',
+        'Il tiro libero a scatti del 2018','flop','Markelle Fultz free throw hitch and Magic comeback',
+        'Scelta #1 del 2017 davanti a Jayson Tatum, colpito da una rara sindrome nervosa alla spalla che alterò il suo tiro.',
+        ['Dopo aver tirato col 41% da 3 al college, arrivò in NBA dimenticando letteralmente la meccanica di tiro.','Gli fu diagnosticata la sindrome dello stretto toracico: ha lottato anni per tornare un buon giocatore a Orlando.','Nel 2018 divenne comunque il più giovane nella storia NBA a fare una tripla doppia (poi superato).']),
+
+      mkB('telfair','Sebastian Telfair','Bassy','2004–2017','USA','bust','Playmaker','31','1.83 m',
+        {primary:'#E03A3E',secondary:'#111827',accent:'#FFFFFF',skin:'#6D442E',hairStyle:'braids',accessory:'none'},
+        [68,62,84,64,76,84],'«A 18 anni ero già sulla copertina di Sports Illustrated con LeBron.»','“At 18 I was already on the cover of Sports Illustrated with LeBron.”',
+        'Copertina Sports Illustrated e documentario "Through the Fire"','handle','Sebastian Telfair Through the Fire highlights',
+        'Cugino di Stephon Marbury, stella liceale di Coney Island travolta da aspettative spropositate.',
+        ['Prima ancora di finire il liceo apparve sulla copertina di Sports Illustrated e firmò un contratto Adidas da 15 milioni.','La sua scelta di saltare il college per la NBA fu raccontata nel celebre documentario "Through the Fire".','Pur non diventando una star, giocò comunque 10 stagioni in NBA come playmaker di riserva.']),
+
+      mkB('vesely','Jan Veselý','Air Czech','2007–oggi','Europa','bust','Ala / Centro','24','2.13 m',
+        {primary:'#002B5C',secondary:'#E31837',accent:'#FFFFFF',skin:'#F6D3BC',hairStyle:'short',hairColor:'#5A412C',accessory:'none'},
+        [78,72,62,90,86,84],'«In NBA non funzionava, ma in Europa sono diventato MVP!»','“It didn’t work in the NBA, so I became EuroLeague MVP!”',
+        'Il bacio alla fidanzata la sera del Draft 2011','dunk','Jan Vesely Draft 2011 kiss and EuroLeague MVP',
+        'Bust alla #6 in NBA con Washington, ma rinato come superstar assoluta e MVP d\'Eurolega in Europa.',
+        ['La sera del Draft 2011 divenne virale baciando appassionatamente la fidanzata appena chiamato alla #6 dai Wizards.','In NBA faticò tantissimo (3,6 punti di media), ma tornato in Europa vinse Eurolega e premio MVP 2019 col Fenerbahçe.','Oggi è uno dei lunghi più dominanti della storia recente dell\'Eurolega col Barcellona.'])
+    ];
+
+    // =========================================================================
+    // 3. QUIZ CARATTERIALE 6D (10 DOMANDE IT / EN)
+    // =========================================================================
+    const QUIZ_QUESTIONS = [
+      {
+        it: 'Mancano 4 secondi, siete sotto di 2 punti. Il coach chiama timeout. Cosa fai?',
+        en: '4 seconds left, down by 2. Coach calls timeout. What do you do?',
+        opts: [
+          { e:'🎯', it:'Guardo il coach negli occhi: «Dammi la palla e levatevi tutti di mezzo.»', en:'Look coach in the eye: "Give me the ball and clear out."', v:[88,100,55,82,96,95] },
+          { e:'🧠', it:'Disegno io lo schema perfetto per liberare il compagno smarcato.', en:'Draw up the perfect play myself to free up the open teammate.', v:[100,90,32,76,92,88] },
+          { e:'🔥', it:'Tiro una tripla pazza in caduta laterale da 10 metri... e mi volto prima che entri!', en:'Launch a wild off-balance 30-footer... and turn around before it drops!', v:[65,80,98,74,78,98] },
+          { e:'😅', it:'Passo la palla subito anche se sono solo sotto canestro.', en:'Pass the ball immediately even if I’m wide open under the rim.', v:[52,28,72,76,46,48] }
+        ]
+      },
+      {
+        it: 'Qual è la tua reazione quando l\'arbitro ti fischia un fallo inesistente?',
+        en: 'How do you react when the ref calls a phantom foul on you?',
+        opts: [
+          { e:'🤬', it:'Urlo «BALL DON\'T LIE!» e mi becco il fallo tecnico in 2 secondi.', en:'Scream "BALL DON’T LIE!" and pick up a tech in 2 seconds.', v:[68,78,100,88,88,86] },
+          { e:'🧊', it:'Nessuna emozione: sorrido appena e segno 10 punti di fila in silenzio.', en:'Zero emotion: barely smile and drop 10 straight points in silence.', v:[95,96,26,86,94,82] },
+          { e:'🌬️', it:'Soffio nell\'orecchio all\'avversario per farlo impazzire al tiro libero.', en:'Blow in my opponent’s ear to mess with his head at the line.', v:[70,74,98,80,82,94] },
+          { e:'🛋️', it:'Rido dalla panchina... e mi faccio espellere lo stesso!', en:'Laugh from the bench... and get ejected anyway!', v:[74,64,78,80,74,76] }
+        ]
+      },
+      {
+        it: 'Come ti alleni durante la off-season estiva?',
+        en: 'How do you spend your summer off-season?',
+        opts: [
+          { e:'🌅', it:'Sveglia alle 4 del mattino: 1.000 tiri al giorno senza mai saltarne uno.', en:'4 AM wake-up: 1,000 makes a day, zero days off.', v:[92,98,42,88,100,88] },
+          { e:'🐎', it:'Sparisco lontano dalle telecamere: cavalli, fattoria o amici d\'infanzia.', en:'Disappear from cameras: horses, farming or childhood friends.', v:[94,86,44,88,88,80] },
+          { e:'🥂', it:'Las Vegas, capelli tinti fluo, festival DJ e qualche serata leggendaria.', en:'Vegas, neon hair dye, DJ festivals and legendary nights out.', v:[70,74,100,86,76,96] },
+          { e:'🎮', it:'Videogiochi, interviste e promesse agli scout che «quest\'anno spacco».', en:'Video games, podcasts and promising scouts "this is my breakout year."', v:[52,40,78,74,48,54] }
+        ]
+      },
+      {
+        it: 'Qual è la tua arma segreta sul parquet?',
+        en: 'What is your signature weapon on the hardwood?',
+        opts: [
+          { e:'💥', it:'Schiacciata violenta che fa tremare (o spaccare) il tabellone.', en:'Thunderous dunk that shakes (or shatters) the backboard.', v:[72,82,76,100,90,98] },
+          { e:'🪄', it:'Passaggi no-look, di gomito o dietro la schiena che mandano in tilt le difese.', en:'No-look, elbow or behind-the-back dimes that break defenses.', v:[98,86,66,70,88,100] },
+          { e:'🏹', it:'Tiro da tre dal logo o fadeaway immarcabile su una gamba.', en:'Logo threes or an unguardable one-legged fadeaway.', v:[94,97,46,76,92,94] },
+          { e:'🧱', it:'Rimbalzi, stoppate, tuffi sul parquet e difesa asfaltante.', en:'Rebounds, blocks, floor dives and lockdown defense.', v:[84,84,64,96,100,78] }
+        ]
+      },
+      {
+        it: 'Arrivi alla serata del Draft NBA. Cosa succede quando chiamano il tuo nome?',
+        en: 'It’s NBA Draft Night. What happens when they call your name?',
+        opts: [
+          { e:'👑', it:'Sapevo già di essere il prescelto: inizio subito a studiare gli avversari.', en:'I already knew I was the chosen one: immediately start studying rivals.', v:[95,96,42,92,96,92] },
+          { e:'🌮', it:'Mi scelgono al secondo giro durante uno spot pubblicitario... e divento MVP.', en:'Drafted in the 2nd round during a commercial... then become MVP.', v:[98,92,48,86,94,88] },
+          { e:'😳', it:'Mi chiamano alla #1 a sorpresa: gli analisti TV restano a bocca aperta.', en:'Shock #1 pick: TV analysts are literally speechless.', v:[46,38,72,80,50,46] },
+          { e:'🕶️', it:'Indosso il completo più assurdo della sala e divento subito un meme.', en:'Wear the wildest suit in the room and become an instant meme.', v:[64,66,94,76,72,92] }
+        ]
+      },
+      {
+        it: 'Un tifoso a bordo campo ti provoca tutta la partita. Come rispondi?',
+        en: 'A courtside fan heckles you all game. Your move?',
+        opts: [
+          { e:'🤫', it:'Segno il canestro decisivo proprio davanti a lui e gli faccio segno di sedersi.', en:'Hit the dagger right in front of him and tell him to sit down.', v:[90,98,66,86,96,94] },
+          { e:'😂', it:'Ci rido sopra, gli batto il cinque o sbaglio un libero per regalargli un panino!', en:'Laugh it off, high-five him or miss a free throw for free food!', v:[80,72,72,84,90,90] },
+          { e:'💣', it:'Gli rispondo per le rime e rischio seriamente la squalifica.', en:'Go right back at him and seriously risk a suspension.', v:[64,74,100,88,84,82] },
+          { e:'📱', it:'Dopo la partita gli rispondo personalmente sui social fino alle 3 di notte.', en:'Argue with him personally on social media until 3 AM.', v:[82,84,78,80,76,82] }
+        ]
+      },
+      {
+        it: 'Quale superpotere vorresti fuori dal campo?',
+        en: 'Which off-court side quest appeals to you most?',
+        opts: [
+          { e:'🎬', it:'Vincere un Oscar, recitare in John Wick o Space Jam.', en:'Win an Oscar, star in John Wick or Space Jam.', v:[86,86,66,88,90,96] },
+          { e:'👟', it:'Creare un brand di scarpe iconico (o scarpe da 15$ per tutti i ragazzi).', en:'Build an iconic sneaker empire (or $15 shoes for every kid).', v:[88,90,62,84,92,94] },
+          { e:'🎙️', it:'Diventare il commentatore TV più esilarante e senza filtri della lega.', en:'Become the funniest, unfiltered TV analyst in the league.', v:[82,80,88,88,86,94] },
+          { e:'🍎', it:'Ritirarmi presto, comprare una fattoria o diventare un dio in Cina.', en:'Retire early, buy a farm or become a basketball god in China.', v:[58,52,78,76,62,64] }
+        ]
+      },
+      {
+        it: 'Come ti descrivono i tuoi compagni di spogliatoio?',
+        en: 'How do your locker-room teammates describe you?',
+        opts: [
+          { e:'🦁', it:'Un leader feroce che pretende la perfezione da tutti.', en:'A fierce leader who demands perfection from everyone.', v:[94,98,58,92,100,90] },
+          { e:'🎭', it:'Imprevedibile: un minuto ti fa vincere, quello dopo fa una follia.', en:'Unpredictable: wins you the game one minute, does something wild the next.', v:[74,80,98,82,84,96] },
+          { e:'🫶', it:'Il cuore della squadra: umile, sempre pronto al sacrificio.', en:'The heart of the team: humble, always ready to sacrifice.', v:[90,86,30,84,100,80] },
+          { e:'🤷', it:'Un mistero buffo: grande potenziale, ma chissà cosa combina oggi.', en:'A funny mystery: huge potential, who knows what happens today.', v:[50,42,76,78,54,52] }
+        ]
+      },
+      {
+        it: 'Scegli il tuo stile estetico sul parquet:',
+        en: 'Pick your signature on-court aesthetic:',
+        opts: [
+          { e:'🥽', it:'Occhialoni protettivi, fascia in testa o stile classico anni \'80.', en:'Protective goggles, headband or classic 80s vibe.', v:[92,90,44,88,94,88] },
+          { e:'🎨', it:'Capelli tinti, tatuaggi ovunque, treccine e manica protettiva.', en:'Dyed hair, tattoos everywhere, cornrows and shooting sleeve.', v:[78,84,96,82,90,98] },
+          { e:'👔', it:'Zero fronzoli: maglietta rimboccata, fondamenta perfette e via.', en:'Zero frills: tucked jersey, pure fundamentals and go.', v:[96,92,22,86,96,76] },
+          { e:'🧔', it:'Baffi vintage anni \'70 o look da gigante da film cult.', en:'70s vintage mustache or cult-movie giant look.', v:[68,66,80,82,78,82] }
+        ]
+      },
+      {
+        it: 'Quale eredità vuoi lasciare nella storia della pallacanestro?',
+        en: 'What legacy do you want to leave in basketball history?',
+        opts: [
+          { e:'🏆', it:'Anelli, MVP e la discussione eterna su chi sia il GOAT.', en:'Rings, MVPs and the eternal GOAT debate.', v:[96,98,42,92,98,94] },
+          { e:'✨', it:'Essere il giocatore più spettacolare e amato dal pubblico di sempre.', en:'Being the most entertaining, beloved crowd-pleaser ever.', v:[88,84,82,78,90,100] },
+          { e:'🤡', it:'Essere il meme più immortale e la storia più assurda del Draft.', en:'Being the most immortal meme and wildest Draft story.', v:[46,38,84,78,50,54] },
+          { e:'🌍', it:'Aver aperto la strada a un intero paese o rivoluzionato il gioco.', en:'Opening the door for a whole nation or revolutionizing the game.', v:[94,90,46,86,96,90] }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATO APPLICAZIONE
+    // =========================================================================
+    const state = {
+      route: 'quiz', // 'quiz' | 'almanacco' | 'polaroid'
+      lang: 'it',
+      quizStarted: false,
+      quizStep: 0,
+      quizAnswers: [],
+      quizResult: null,
+      search: '',
+      filterCategory: 'all',
+      filterRegion: 'all',
+      sortBy: 'default',
+      polaroid: {
+        playerId: 'jordan',
+        userName: '',
+        photoImg: null,
+        photoFilter: 'original', // 'original' | 'vintage' | 'bw' | 'warm'
+        zoom: 1.0,
+        orientation: 'portrait', // 'portrait' (1080x1350) | 'landscape' (1440x1080)
+        theme: 'almanacco', // 'almanacco' | 'notte' | 'pop' | 'film'
+        verdictId: 'auto',
+        matchPct: 95,
+        pickerSearch: ''
+      }
+    };
+
+    // =========================================================================
+    // 5. GENERATORI SVG: RITRATTO HD PERSONALIZZATO + GIOCATA (SOLO ALMANACCO/MODALE)
+    // =========================================================================
+    function buildPortraitSVG(p, size = 320) {
+      const c = p.colors;
+      const catBg = {
+        legend: ['#FEF3C7', '#E5D8C0'],
+        cult:   ['#FFEDD5', '#DBEAFE'],
+        bust:   ['#F3E8FF', '#FEE2E2']
+      };
+      const [bg1, bg2] = catBg[p.category] || ['#F3EBDC', '#E5D8C0'];
+      const hc = c.hairColor || '#141414';
+      let hBack = '', hFront = '';
+
+      if (c.hairStyle === 'afro') {
+        hBack = `<circle cx="100" cy="78" r="50" fill="${hc}"/><circle cx="64" cy="80" r="22" fill="${hc}"/><circle cx="136" cy="80" r="22" fill="${hc}"/>`;
+      } else if (c.hairStyle === 'braids') {
+        hBack = `<path d="M58 84 Q54 128 62 146 L70 142 L68 96 Z M142 84 Q146 128 138 146 L130 142 L132 96 Z" fill="${hc}"/>`;
+        hFront = `<path d="M62 88 Q64 46 100 44 Q136 46 138 88 Q122 66 100 66 Q78 66 62 88 Z" fill="${hc}"/>`;
+      } else if (c.hairStyle === 'mohawk') {
+        hFront = `<path d="M88 64 L92 28 L108 28 L112 64 Z" fill="${hc}"/>`;
+      } else if (c.hairStyle === 'long') {
+        hBack = `<path d="M58 86 Q54 134 66 148 L134 148 Q146 134 142 86 Z" fill="${hc}"/>`;
+        hFront = `<path d="M62 88 Q66 48 100 46 Q134 48 138 88 Q122 68 100 68 Q78 68 62 88 Z" fill="${hc}"/>`;
+      } else if (c.hairStyle === 'curls') {
+        hBack = `<circle cx="66" cy="92" r="16" fill="${hc}"/><circle cx="134" cy="92" r="16" fill="${hc}"/>`;
+        hFront = `<circle cx="74" cy="60" r="16" fill="${hc}"/><circle cx="100" cy="52" r="20" fill="${hc}"/><circle cx="126" cy="60" r="16" fill="${hc}"/>`;
+      } else if (c.hairStyle === 'spiky') {
+        hFront = `<path d="M64 86 L74 48 L88 60 L100 38 L112 60 L126 48 L136 86 Q118 68 100 68 Q82 68 64 86 Z" fill="${hc}"/>`;
+      } else if (c.hairStyle === 'medium' || c.hairStyle === 'classic') {
+        hFront = `<path d="M62 88 Q64 48 100 46 Q136 48 138 88 Q124 68 100 68 Q76 68 62 88 Z" fill="${hc}"/>`;
+      } else if (c.hairStyle === 'short') {
+        hFront = `<path d="M65 84 Q68 50 100 48 Q132 50 135 84 Q122 66 100 66 Q78 66 65 84 Z" fill="${hc}"/>`;
+      }
+
+      let facial = '';
+      if (c.facialHair === 'full') facial = `<path d="M68 108 Q70 142 100 144 Q130 142 132 108 Q122 124 100 126 Q78 124 68 108 Z" fill="${hc}" opacity="0.88"/>`;
+      else if (c.facialHair === 'goatee') facial = `<path d="M88 124 Q100 142 112 124 Q100 130 88 124 Z" fill="${hc}" opacity="0.9"/>`;
+      else if (c.facialHair === 'mustache') facial = `<path d="M82 116 Q100 110 118 116 Q100 122 82 116 Z" fill="${hc}"/>`;
+      else if (c.facialHair === 'stubble') facial = `<path d="M72 112 Q76 136 100 138 Q124 136 128 112 Q118 124 100 126 Q82 124 72 112 Z" fill="${hc}" opacity="0.22"/>`;
+
+      let acc = '';
+      if (c.accessory === 'headband') acc = `<rect x="65" y="68" width="70" height="9" rx="4" fill="${c.secondary}" stroke="${c.primary}" stroke-width="1.5"/>`;
+      else if (c.accessory === 'goggles') acc = `<g><rect x="71" y="88" width="24" height="16" rx="6" fill="rgba(255,255,255,0.45)" stroke="#111827" stroke-width="2.5"/><rect x="105" y="88" width="24" height="16" rx="6" fill="rgba(255,255,255,0.45)" stroke="#111827" stroke-width="2.5"/><line x1="95" y1="95" x2="105" y2="95" stroke="#111827" stroke-width="2.5"/></g>`;
+      else if (c.accessory === 'ring') acc = `<g transform="translate(152,154)"><circle cx="14" cy="14" r="12" fill="#D4AF37" stroke="#9A7B1C" stroke-width="2"/><polygon points="14,5 20,14 14,23 8,14" fill="#FEF3C7"/></g>`;
+      else if (c.accessory === 'crown') acc = `<g transform="translate(148,154)"><path d="M4 22 L8 8 L16 15 L24 6 L28 22 Z" fill="#D4AF37" stroke="#9A7B1C" stroke-width="1.8"/></g>`;
+      else if (c.accessory === 'tattoo') acc = `<path d="M46 176 L58 182 M48 184 L56 174" stroke="#0F172A" stroke-width="2.2" opacity="0.55"/>`;
+
+      return `
+        <svg viewBox="0 0 200 200" width="${size}" height="${size}" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg-${p.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="200" height="200" fill="url(#bg-${p.id})"/>
+          <circle cx="100" cy="102" r="78" fill="#FFFFFF" opacity="0.38"/>
+          ${hBack}
+          <!-- Spalle nude + Canotta Basket Bicolore -->
+          <path d="M32 200 Q40 150 100 146 Q160 150 168 200 Z" fill="${c.skin}"/>
+          <path d="M54 152 L66 150 Q100 174 134 150 L146 152 L154 200 L46 200 Z" fill="${c.primary}"/>
+          <path d="M66 150 Q100 174 134 150" fill="none" stroke="${c.secondary}" stroke-width="5"/>
+          <text x="100" y="191" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="22" fill="${c.secondary}">${p.number}</text>
+          <!-- Collo & Testa -->
+          <rect x="88" y="128" width="24" height="24" rx="8" fill="${c.skin}"/>
+          <circle cx="64" cy="102" r="7" fill="${c.skin}"/>
+          <circle cx="136" cy="102" r="7" fill="${c.skin}"/>
+          <rect x="66" y="60" width="68" height="78" rx="32" fill="${c.skin}"/>
+          <circle cx="85" cy="96" r="3.6" fill="#0F172A"/>
+          <circle cx="115" cy="96" r="3.6" fill="#0F172A"/>
+          <path d="M77 87 Q85 84 92 87" stroke="${hc}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M108 87 Q115 84 123 87" stroke="${hc}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M100 96 L98 108 L103 109" stroke="#0F172A" stroke-width="1.8" fill="none" opacity="0.35" stroke-linecap="round"/>
+          ${facial}
+          <path d="M88 118 Q100 127 112 118" stroke="#0F172A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          ${hFront}
+          ${acc}
+        </svg>
+      `;
+    }
+
+    function buildPlaySVG(p, size = 240) {
+      const bg = p.category === 'legend' ? '#0F172A' : (p.category === 'cult' ? '#1E293B' : '#3B0764');
+      const accent = p.category === 'legend' ? '#D4AF37' : (p.category === 'cult' ? '#E85D04' : '#F472B6');
+      let traj = `<path d="M36 154 Q96 54 156 60" stroke="${accent}" stroke-width="3.5" stroke-dasharray="6 5" fill="none"/>`;
+      if (p.playType === 'dunk') traj = `<path d="M44 152 Q104 42 152 62" stroke="${accent}" stroke-width="4" fill="none"/>`;
+      else if (p.playType === 'pass') traj = `<path d="M38 128 C78 148, 114 82, 162 104" stroke="${accent}" stroke-width="3.5" stroke-dasharray="6 4" fill="none"/>`;
+      else if (p.playType === 'handle') traj = `<path d="M32 146 Q68 118 96 144 T158 96" stroke="${accent}" stroke-width="3.5" stroke-dasharray="5 4" fill="none"/>`;
+      else if (p.playType === 'flop') traj = `<path d="M46 144 Q100 62 156 142" stroke="${accent}" stroke-width="3.5" stroke-dasharray="5 5" fill="none"/>`;
+
+      return `
+        <svg viewBox="0 0 200 200" width="${size}" height="${size}" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <rect width="200" height="200" fill="${bg}"/>
+          <!-- Linee campo parquet stilizzate -->
+          <rect x="14" y="14" width="172" height="172" rx="12" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.2"/>
+          <path d="M14 140 Q100 72 186 140" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.22"/>
+          <!-- Tabellone e ferro -->
+          <line x1="168" y1="36" x2="168" y2="78" stroke="#FFFFFF" stroke-width="4" opacity="0.85"/>
+          <line x1="146" y1="62" x2="168" y2="62" stroke="#E85D04" stroke-width="3.5"/>
+          <path d="M148 64 L152 78 L162 78 L166 64" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.65"/>
+          ${traj}
+          <!-- Palla da basket -->
+          <circle cx="132" cy="60" r="10" fill="#E85D04" stroke="#FFFFFF" stroke-width="1.5"/>
+          <path d="M122 60 H142 M132 50 V70" stroke="#0F172A" stroke-width="1.2" opacity="0.6"/>
+        </svg>
+      `;
+    }
+
+    // Doppio Avatar Interattivo (SOLO Almanacco & Modale, MAI nella Polaroid)
+    function renderDualAvatar(p, uid, sizeClass = 'w-full aspect-square') {
+      return `
+        <div class="dual-avatar-box relative ${sizeClass} rounded-2xl overflow-hidden bg-cream-100 border border-cream-200 select-none group"
+             ontouchstart="daTouchStart(event, '${uid}')" ontouchend="daTouchEnd(event, '${uid}')">
+          <div class="dual-avatar-track h-full" id="da-track-${uid}">
+            <div class="dual-avatar-slide h-full relative">${buildPortraitSVG(p, 240)}</div>
+            <a href="${p.youtubeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+               class="dual-avatar-slide h-full relative block" title="${p.playName}">
+              ${buildPlaySVG(p, 240)}
+              <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold shadow-md whitespace-nowrap">
+                ▶ ${t('playLbl')} • YT ↗
+              </div>
+            </a>
+          </div>
+          <button type="button" onclick="event.stopPropagation(); daSwitch('${uid}', 0)"
+            class="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-arena-900/65 text-white flex items-center justify-center text-sm font-bold opacity-85 md:opacity-0 md:group-hover:opacity-100 transition-opacity">‹</button>
+          <button type="button" onclick="event.stopPropagation(); daSwitch('${uid}', 1)"
+            class="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-arena-900/65 text-white flex items-center justify-center text-sm font-bold opacity-85 md:opacity-0 md:group-hover:opacity-100 transition-opacity">›</button>
+          <div class="absolute top-2 left-2 flex gap-1 bg-arena-900/65 backdrop-blur-sm p-0.5 rounded-full">
+            <button type="button" id="da-p0-${uid}" onclick="event.stopPropagation(); daSwitch('${uid}', 0)"
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cream-50 text-arena-900">${t('portraitLbl')}</button>
+            <button type="button" id="da-p1-${uid}" onclick="event.stopPropagation(); daSwitch('${uid}', 1)"
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white/85">${t('playLbl')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const daTouches = {};
+    function daTouchStart(e, uid) { daTouches[uid] = e.changedTouches[0].clientX; }
+    function daTouchEnd(e, uid) {
+      const sx = daTouches[uid];
+      if (typeof sx === 'number' && Math.abs(e.changedTouches[0].clientX - sx) > 35) {
+        daSwitch(uid, e.changedTouches[0].clientX < sx ? 1 : 0);
+      }
+      delete daTouches[uid];
+    }
+    function daSwitch(uid, idx) {
+      const tr = document.getElementById(`da-track-${uid}`);
+      const p0 = document.getElementById(`da-p0-${uid}`);
+      const p1 = document.getElementById(`da-p1-${uid}`);
+      if (!tr) return;
+      tr.style.transform = `translateX(${idx === 0 ? '0%' : '-50%'})`;
+      if (p0 && p1) {
+        p0.className = idx === 0 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cream-50 text-arena-900' : 'px-2 py-0.5 rounded-full text-[10px] font-bold text-white/85';
+        p1.className = idx === 1 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cream-50 text-arena-900' : 'px-2 py-0.5 rounded-full text-[10px] font-bold text-white/85';
+      }
+    }
+
+    // =========================================================================
+    // 6. SELETTORE LINGUA CON BANDIERINE SVG & CHROME
+    // =========================================================================
+    function renderLangSwitcher(large = false) {
+      const pad = large ? 'px-3.5 py-2 text-xs' : 'px-2.5 py-1.5 text-[11px]';
+      return `
+        <div class="inline-flex items-center p-1 rounded-full bg-arena-900 shadow-sm border border-trophy-500/50" role="group" aria-label="Language">
+          <button type="button" onclick="setLang('it')"
+            class="flex items-center gap-1.5 ${pad} rounded-full font-extrabold transition-all ${state.lang==='it' ? 'bg-cream-50 text-arena-900 shadow' : 'text-cream-100/75 hover:text-white'}">
+            ${FLAG_IT}<span>IT</span>
+          </button>
+          <button type="button" onclick="setLang('en')"
+            class="flex items-center gap-1.5 ${pad} rounded-full font-extrabold transition-all ${state.lang==='en' ? 'bg-cream-50 text-arena-900 shadow' : 'text-cream-100/75 hover:text-white'}">
+            ${FLAG_EN}<span>EN</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function setLang(lang) {
+      if (state.lang === lang) return;
+      state.lang = lang;
+      document.title = `${t('brand')} — ${t('subtitle')}`;
+      showToast(lang === 'it' ? 'Lingua: Italiano 🇮🇹' : 'Language: English 🇬🇧');
+      renderChrome();
+      renderApp();
+    }
+
+    function navigate(route) {
+      state.route = route;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderChrome();
+      renderApp();
+    }
+
+    function renderChrome() {
+      document.getElementById('hdr-title').textContent = t('brand');
+      document.getElementById('hdr-subtitle').textContent = t('subtitle');
+      document.getElementById('header-lang-switcher').innerHTML = renderLangSwitcher(false);
+      document.getElementById('modal-hdr-label').textContent = t('modalHdr');
+
+      const navItems = [
+        { id: 'quiz', icon: '⚡', lbl: t('navQuiz') },
+        { id: 'almanacco', icon: '📖', lbl: t('navAlmanac') },
+        { id: 'polaroid', icon: '📸', lbl: t('navPolaroid') }
+      ];
+      document.getElementById('desktop-nav').innerHTML = navItems.map(n => `
+        <button onclick="navigate('${n.id}')" class="px-4 py-2 rounded-xl text-sm transition-all ${state.route===n.id ? 'font-bold bg-arena-900 text-cream-50 shadow-sm' : 'font-semibold text-arena-900/75 hover:bg-cream-200/70'}">
+          ${n.icon} ${n.lbl}
+        </button>
+      `).join('');
+
+      document.getElementById('mobile-nav').innerHTML = `
+        <div class="grid grid-cols-3 h-16 px-2">
+          ${navItems.map(n => `
+            <button onclick="navigate('${n.id}')" class="flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${state.route===n.id ? 'font-extrabold text-arena-900' : 'font-semibold text-arena-900/50'}">
+              <span class="text-lg">${n.icon}</span><span>${n.lbl}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('app-footer').innerHTML = `
+        <p class="font-editorial text-sm text-arena-900/80 mb-1">${t('footerLine1')}</p>
+        <p>${t('footerLine2')}</p>
+      `;
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'animate-fade-in pointer-events-auto bg-arena-900 text-cream-50 px-4 py-2.5 rounded-2xl shadow-xl border border-trophy-500/40 text-xs sm:text-sm font-semibold flex items-center gap-2';
+      el.innerHTML = `<span class="text-hoop-500">🏀</span><span>${msg}</span>`;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 2500);
+    }
+
+    // =========================================================================
+    // 7. RENDERING VISTE (QUIZ 6D, ALMANACCO 80, STUDIO POLAROID)
+    // =========================================================================
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      if (state.route === 'quiz') root.innerHTML = renderQuizView();
+      else if (state.route === 'almanacco') root.innerHTML = renderAlmanaccoView();
+      else if (state.route === 'polaroid') {
+        root.innerHTML = renderPolaroidView();
+        schedulePolaroidDraw();
+      }
+    }
+
+    function catBadgeHTML(cat) {
+      const styles = {
+        legend: 'bg-trophy-200/85 text-arena-900',
+        cult:   'bg-hoop-100 text-hoop-700',
+        bust:   'bg-purple-100 text-purple-900'
+      };
+      return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${styles[cat]}">${t('catBadge')[cat]}</span>`;
+    }
+
+    function startQuizFresh() {
+      state.quizStarted = true; state.quizStep = 0; state.quizAnswers = []; state.quizResult = null;
+      navigate('quiz');
+    }
+
+    function answerQuiz(idx) {
+      state.quizAnswers[state.quizStep] = QUIZ_QUESTIONS[state.quizStep].opts[idx].v;
+      if (state.quizStep < QUIZ_QUESTIONS.length - 1) { state.quizStep++; renderApp(); }
+      else { computeQuizResult(); renderApp(); }
+    }
+
+    function prevQuizStep() { if (state.quizStep > 0) { state.quizStep--; renderApp(); } }
+
+    function computeQuizResult() {
+      const uVec = [0,0,0,0,0,0];
+      state.quizAnswers.forEach(v => { for (let i=0;i<6;i++) uVec[i] += v[i]; });
+      for (let i=0;i<6;i++) uVec[i] = Math.round(uVec[i] / state.quizAnswers.length);
+
+      const maxD = Math.sqrt(6 * 99 * 99);
+      const ranked = PLAYERS.map(p => {
+        const pv = [p.traits.genio, p.traits.clutch, p.traits.follia, p.traits.fisico, p.traits.cuore, p.traits.show];
+        let sq = 0;
+        for (let i=0;i<6;i++) sq += Math.pow(uVec[i] - pv[i], 2);
+        const dist = Math.sqrt(sq);
+        const pct = Math.max(58, Math.min(99, Math.round((1 - dist / maxD) * 100 + 8)));
+        return { player: p, pct, dist };
+      }).sort((a,b) => a.dist - b.dist);
+
+      state.quizResult = { uVec, top3: ranked.slice(0, 3) };
+      state.polaroid.playerId = ranked[0].player.id;
+      state.polaroid.matchPct = ranked[0].pct;
+    }
+
+    function renderQuizView() {
+      if (state.quizResult) return renderQuizResultView();
+      if (!state.quizStarted) {
+        const feat = ['jordan','rodman','jokic','bennett','kobe','pozzecco'].map(id => PLAYERS.find(p => p.id === id));
+        return `
+          <div class="space-y-9 animate-fade-in">
+            <section class="relative overflow-hidden rounded-3xl bg-arena-900 text-cream-50 p-6 sm:p-10 md:p-12 shadow-xl border border-arena-700">
+              <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-hoop-500/20 blur-3xl pointer-events-none"></div>
+              <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-trophy-500/20 blur-3xl pointer-events-none"></div>
+              <div class="relative z-10 max-w-3xl space-y-5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-trophy-200 text-xs font-bold uppercase tracking-wide">
+                  <span>🏀</span> ${t('heroBadge')}
+                </div>
+                <h1 class="font-editorial text-3xl sm:text-5xl md:text-6xl font-extrabold leading-[1.08] tracking-tight">
+                  ${t('heroTitle1')}<br/><span class="text-trophy-200 italic">${t('heroTitle2')}</span>
+                </h1>
+                <p class="text-cream-100/80 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl">${t('heroDesc')}</p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <button onclick="startQuizFresh()" class="px-6 py-3.5 rounded-2xl bg-hoop-500 hover:bg-hoop-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition-all active:scale-95">${t('ctaStartQuiz')}</button>
+                  <button onclick="navigate('almanacco')" class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-cream-50 border border-white/20 font-bold text-sm sm:text-base transition-all">${t('ctaAlmanac')}</button>
+                  <button onclick="navigate('polaroid')" class="px-5 py-3.5 rounded-2xl bg-trophy-500 hover:bg-trophy-200 text-arena-900 font-extrabold text-sm sm:text-base transition-all">${t('ctaPolaroid')}</button>
+                </div>
+              </div>
+            </section>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${feat.map(p => renderPlayerCard(p, 'hero-' + p.id)).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const q = QUIZ_QUESTIONS[state.quizStep];
+      const prog = Math.round(((state.quizStep + 1) / QUIZ_QUESTIONS.length) * 100);
+      return `
+        <div class="max-w-2xl mx-auto space-y-6 animate-fade-in">
+          <div class="flex items-center justify-between text-xs font-bold text-arena-900/65">
+            <span>${t('quizQ')} ${state.quizStep + 1} ${t('quizOf')} ${QUIZ_QUESTIONS.length}</span>
+            <span>${prog}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-cream-200 rounded-full overflow-hidden">
+            <div class="h-full bg-hoop-500 rounded-full transition-all duration-300" style="width:${prog}%"></div>
+          </div>
+          <div class="bg-white/92 rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-sm space-y-6">
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold leading-snug">${q[state.lang]}</h2>
+            <div class="grid grid-cols-1 gap-3">
+              ${q.opts.map((o, idx) => `
+                <button onclick="answerQuiz(${idx})"
+                  class="text-left p-4 rounded-2xl bg-cream-50 hover:bg-trophy-200/35 border border-cream-200 hover:border-hoop-500 transition-all flex items-start gap-3.5 active:scale-[0.99]">
+                  <span class="w-10 h-10 rounded-xl bg-white border border-cream-200 flex items-center justify-center text-xl shrink-0">${o.e}</span>
+                  <span class="text-sm sm:text-base font-semibold pt-1">${o[state.lang]}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <button onclick="prevQuizStep()" ${state.quizStep===0?'disabled':''} class="text-xs font-bold text-arena-900/60 hover:text-arena-900 disabled:opacity-30">${t('back')}</button>
+              <button onclick="startQuizFresh()" class="text-xs font-bold text-hoop-700 hover:underline">${t('restart')}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizResultView() {
+      const { uVec, top3 } = state.quizResult;
+      const best = top3[0], p = best.player;
+      const pv = [p.traits.genio, p.traits.clutch, p.traits.follia, p.traits.fisico, p.traits.cuore, p.traits.show];
+      const dims = t('dims');
+      return `
+        <div class="space-y-8 animate-fade-in">
+          <section class="bg-white/95 rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-lg space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="px-3.5 py-1.5 rounded-full bg-trophy-200 text-arena-900 text-xs font-extrabold uppercase tracking-wider">${t('matchTitle')} ${best.pct}%</span>
+              <button onclick="startQuizFresh()" class="text-xs font-bold text-arena-900/65 hover:text-arena-900 underline">${t('repeatQuiz')}</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+              <div class="md:col-span-5">${renderDualAvatar(p, 'qbest-' + p.id, 'w-full aspect-square max-w-sm mx-auto')}</div>
+              <div class="md:col-span-7 space-y-4">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-arena-900/60">
+                    <span>#${p.number} • ${p.role} • ${p.height} • ${p.era}</span>
+                    ${catBadgeHTML(p.category)}
+                  </div>
+                  <h2 class="font-editorial text-3xl sm:text-4xl font-extrabold mt-1">${p.name}</h2>
+                  <div class="text-base font-bold text-hoop-700">«${p.nickname}»</div>
+                </div>
+                <p class="text-sm text-arena-900/80 leading-relaxed">${p.offCourt}</p>
+                <blockquote class="border-l-4 border-hoop-500 pl-4 py-1 font-editorial italic text-base">${p.quote[state.lang]}</blockquote>
+                <div class="flex flex-wrap gap-2.5 pt-1">
+                  <button onclick="openPolaroidWithPlayer('${p.id}', ${best.pct})" class="px-5 py-3 rounded-xl bg-hoop-500 hover:bg-hoop-700 text-white text-xs sm:text-sm font-extrabold shadow-md">${t('ctaCreatePol')}</button>
+                  <button onclick="openPlayerModal('${p.id}')" class="px-4 py-3 rounded-xl bg-arena-900 hover:bg-arena-700 text-cream-50 text-xs sm:text-sm font-bold">${t('readAnecdotes')}</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-5 border-t border-cream-200 space-y-3">
+              <h3 class="font-editorial font-bold text-lg">${t('compareTitle')} ${p.name}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${dims.map((d, i) => `
+                  <div class="bg-cream-50 rounded-2xl p-3 border border-cream-200 space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold"><span>${d}</span><span class="text-arena-900/60">${uVec[i]} vs ${pv[i]}</span></div>
+                    <div class="h-1.5 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-hoop-500 rounded-full" style="width:${uVec[i]}%"></div></div>
+                    <div class="h-1.5 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-arena-900 rounded-full" style="width:${pv[i]}%"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-5 border-t border-cream-200 space-y-3">
+              <h3 class="font-editorial font-bold text-lg">${t('podiumTitle')}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                ${top3.map((item, idx) => `
+                  <div onclick="openPlayerModal('${item.player.id}')" class="cursor-pointer flex items-center gap-3 p-3.5 rounded-2xl bg-cream-50 hover:bg-cream-100 border border-cream-200">
+                    <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-cream-200">${buildPortraitSVG(item.player, 60)}</div>
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-extrabold text-hoop-700">#${idx+1} • MATCH ${item.pct}%</div>
+                      <div class="font-editorial font-bold text-sm truncate">${item.player.name}</div>
+                      <div class="text-xs text-arena-900/60 truncate">«${item.player.nickname}»</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------- ALMANACCO 80 --------------------
+    function getFilteredPlayers() {
+      const q = state.search.trim().toLowerCase();
+      let list = PLAYERS.filter(p => {
+        if (state.filterCategory !== 'all' && p.category !== state.filterCategory) return false;
+        if (state.filterRegion !== 'all' && p.region !== state.filterRegion) return false;
+        if (q) {
+          const hay = [p.name, p.nickname, p.role, p.region, p.playName, p.offCourt, ...p.anecdotes].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (state.sortBy === 'name') list = [...list].sort((a,b) => a.name.localeCompare(b.name));
+      else if (state.sortBy === 'clutch') list = [...list].sort((a,b) => b.traits.clutch - a.traits.clutch);
+      else if (state.sortBy === 'follia') list = [...list].sort((a,b) => b.traits.follia - a.traits.follia);
+      else if (state.sortBy === 'show') list = [...list].sort((a,b) => b.traits.show - a.traits.show);
+      return list;
+    }
+
+    function renderPlayerCard(p, uid) {
+      return `
+        <article onclick="openPlayerModal('${p.id}')" class="cursor-pointer bg-white/88 hover:bg-white rounded-3xl p-4 border border-cream-200 shadow-sm hover:shadow-md transition-all flex flex-col gap-3 group">
+          ${renderDualAvatar(p, uid, 'w-full aspect-square')}
+          <div class="space-y-1.5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-arena-900/60 truncate">#${p.number} • ${p.region} • ${p.role}</span>
+              ${catBadgeHTML(p.category)}
+            </div>
+            <h3 class="font-editorial font-bold text-lg text-arena-900 leading-tight group-hover:text-hoop-700">${p.name}</h3>
+            <div class="text-xs font-semibold text-parquet-700">«${p.nickname}» • ${p.height}</div>
+            <p class="text-xs text-arena-900/70 line-clamp-2 pt-0.5">${p.offCourt}</p>
+            <div class="mt-auto pt-2.5 border-t border-cream-200/80 flex items-center justify-between text-[11px] font-semibold text-hoop-700">
+              <span class="truncate pr-2">🏀 ${p.playName}</span>
+              <span class="shrink-0 text-arena-900/50">${t('cardLink')}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAlmanaccoView() {
+      const list = getFilteredPlayers();
+      const cats = ['all', 'legend', 'cult', 'bust'];
+      const regs = ['all', 'USA', 'Italia', 'Europa', 'Mondo'];
+      const sOpts = t('sortOpts');
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <div>
+            <h1 class="font-editorial text-3xl sm:text-4xl font-extrabold">${t('almanacTitle')}</h1>
+            <p class="text-sm text-arena-900/65">${t('almanacSub')}</p>
+          </div>
+          <div class="bg-white/92 rounded-3xl p-4 sm:p-5 border border-cream-200 shadow-sm space-y-3.5">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input type="text" value="${state.search.replace(/"/g, '&quot;')}"
+                oninput="state.search=this.value; updateAlmanacGrid()"
+                placeholder="${t('searchPh')}"
+                class="flex-1 px-4 py-3 rounded-2xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-hoop-500"/>
+              <select onchange="state.sortBy=this.value; updateAlmanacGrid()" class="px-3.5 py-3 rounded-2xl bg-cream-50 border border-cream-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-hoop-500">
+                ${Object.keys(sOpts).map(k => `<option value="${k}" ${state.sortBy===k?'selected':''}>${t('sortLbl')} ${sOpts[k]}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${cats.map(c => `
+                <button onclick="state.filterCategory='${c}'; renderApp()"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${state.filterCategory===c ? 'bg-hoop-500 text-white shadow-sm' : 'bg-cream-100 text-arena-900/75 hover:bg-cream-200'}">${t('cats')[c]}</button>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${regs.map(r => `
+                <button onclick="state.filterRegion='${r}'; renderApp()"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${state.filterRegion===r ? 'bg-arena-900 text-cream-50' : 'bg-cream-100 text-arena-900/75 hover:bg-cream-200'}">${t('regions')[r]}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div id="almanac-grid">${renderAlmanacGridHTML(list)}</div>
+        </div>
+      `;
+    }
+
+    function updateAlmanacGrid() {
+      const el = document.getElementById('almanac-grid');
+      if (el) el.innerHTML = renderAlmanacGridHTML(getFilteredPlayers());
+    }
+
+    function renderAlmanacGridHTML(list) {
+      if (!list.length) {
+        return `<div class="text-center py-14 bg-cream-100/70 rounded-3xl border border-cream-200"><div class="text-3xl mb-2">🏀</div><p class="font-editorial font-bold text-lg">${t('noResults')}</p><p class="text-xs text-arena-900/60 mt-1">${t('noResultsSub')}</p></div>`;
+      }
+      return `
+        <div class="text-xs font-extrabold text-arena-900/55 mb-3 uppercase tracking-wider">${list.length} ${t('profilesCount')}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${list.map(p => renderPlayerCard(p, 'alm-' + p.id)).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MODALE DETTAGLIO CESTISTA
+    // =========================================================================
+    function openPlayerModal(id) {
+      const p = PLAYERS.find(x => x.id === id);
+      if (!p) return;
+      const pv = [p.traits.genio, p.traits.clutch, p.traits.follia, p.traits.fisico, p.traits.cuore, p.traits.show];
+      const dims = t('dims');
+      document.getElementById('player-modal-content').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+          <div class="sm:col-span-5">${renderDualAvatar(p, 'mod-' + p.id, 'w-full aspect-square max-w-xs mx-auto')}</div>
+          <div class="sm:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-full bg-cream-200/80">#${p.number} • ${p.region}</span>
+              ${catBadgeHTML(p.category)}
+            </div>
+            <div>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-extrabold leading-tight">${p.name}</h2>
+              <div class="text-base font-bold text-hoop-700">«${p.nickname}»</div>
+            </div>
+            <div class="text-xs text-arena-900/70"><strong>${p.role}</strong> • ${p.height} • ${p.era}</div>
+            <blockquote class="border-l-4 border-hoop-500 pl-3 py-0.5 font-editorial italic text-sm sm:text-base">${p.quote[state.lang]}</blockquote>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-arena-900 text-cream-50 p-5 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-trophy-200">${t('playBoxTitle')}</div>
+          <h3 class="font-editorial text-xl font-bold">${p.playName}</h3>
+          <a href="${p.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-extrabold shadow-md">${t('watchYt')}</a>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-editorial text-xl font-bold">${t('offCourtTitle')}</h3>
+          <p class="text-sm text-arena-900/80 leading-relaxed">${p.offCourt}</p>
+        </div>
+        <div class="space-y-2.5">
+          <h3 class="font-editorial text-xl font-bold">${t('anecdotesTitle')}</h3>
+          ${p.anecdotes.map((a, i) => `
+            <div class="p-3.5 rounded-2xl bg-white border border-cream-200 flex gap-3 items-start">
+              <span class="w-6 h-6 rounded-full bg-trophy-200 text-arena-900 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i+1}</span>
+              <p class="text-xs sm:text-sm text-arena-900/85 leading-relaxed">${a}</p>
+            </div>
+          `).join('')}
+        </div>
+        <div class="space-y-2">
+          <h3 class="font-editorial text-lg font-bold">${t('profile6d')}</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${dims.map((d, i) => `
+              <div class="p-2.5 rounded-xl bg-cream-100/80 border border-cream-200">
+                <div class="flex justify-between text-xs font-bold mb-1"><span>${d}</span><span>${pv[i]}/100</span></div>
+                <div class="h-1.5 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-arena-900 rounded-full" style="width:${pv[i]}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <button onclick="openPolaroidWithPlayer('${p.id}')" class="w-full py-3.5 rounded-2xl bg-hoop-500 hover:bg-hoop-700 text-white font-extrabold text-sm sm:text-base shadow-md">
+          ${t('ctaModalPol')} ${p.name}
+        </button>
+      `;
+      const m = document.getElementById('player-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+    function closePlayerModal() {
+      const m = document.getElementById('player-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+    function closeModalOnBackdrop(e) { if (e.target.id === 'player-modal') closePlayerModal(); }
+    function openPolaroidWithPlayer(id, pct = null) {
+      state.polaroid.playerId = id;
+      if (pct) state.polaroid.matchPct = pct;
+      closePlayerModal();
+      navigate('polaroid');
+    }
+
+    // =========================================================================
+    // 9. STUDIO POLAROID HD DA COLLEZIONE (SENZA GIOCATA • 4 TEMI • 4 FILTRI)
+    // =========================================================================
+    const POL_THEMES = [
+      { id: 'almanacco', name: 'Almanacco Oro',    sw: 'linear-gradient(135deg,#FAF6EE 45%,#D4AF37 45%,#8C5A32 100%)' },
+      { id: 'notte',     name: 'Notte al Parquet', sw: 'linear-gradient(135deg,#0F172A 50%,#E85D04 50%,#D4AF37 100%)' },
+      { id: 'pop',       name: 'Pop Poster',       sw: 'linear-gradient(135deg,#FEF08A 45%,#E85D04 45%,#1D4ED8 100%)' },
+      { id: 'film',      name: 'Pellicola 35mm',   sw: 'linear-gradient(135deg,#1C1917 45%,#E85D04 45%,#FAF6EE 100%)' }
+    ];
+
+    function renderPolaroidView() {
+      const pol = state.polaroid;
+      const filtered = PLAYERS.filter(x => (x.name + ' ' + x.nickname).toLowerCase().includes(pol.pickerSearch.toLowerCase()));
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-extrabold">${t('polTitle')}</h1>
+              <p class="text-sm text-arena-900/65">${t('polSub')}</p>
+            </div>
+            <div>${renderLangSwitcher(true)}</div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Pannello Controlli -->
+            <div class="lg:col-span-5 bg-white/92 rounded-3xl p-5 border border-cream-200 shadow-sm space-y-5">
+              <!-- 1. Picker 80 Cestisti -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-extrabold uppercase text-arena-900/70">${t('polStep1')}</label>
+                  <button onclick="randomPolaroidPlayer()" class="text-xs font-bold text-hoop-700 hover:underline">${t('polRandom')}</button>
+                </div>
+                <input type="text" value="${pol.pickerSearch.replace(/"/g, '&quot;')}"
+                  oninput="state.polaroid.pickerSearch=this.value; updatePolaroidPicker()"
+                  placeholder="${t('polSearchPh')}"
+                  class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-hoop-500"/>
+                <div id="pol-picker-box" class="max-h-36 overflow-y-auto grid grid-cols-2 gap-1.5 pr-1">
+                  ${renderPolPickerBtns(filtered)}
+                </div>
+              </div>
+
+              <!-- 2. Nome & Foto + 4 Filtri -->
+              <div class="space-y-2.5">
+                <label class="text-xs font-extrabold uppercase text-arena-900/70">${t('polStep2')}</label>
+                <input type="text" value="${pol.userName.replace(/"/g, '&quot;')}"
+                  oninput="state.polaroid.userName=this.value; schedulePolaroidDraw()"
+                  placeholder="${t('polNamePh')}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-hoop-500"/>
+                <div class="flex gap-2">
+                  <label class="flex-1 cursor-pointer text-center py-2.5 px-3 rounded-xl bg-arena-900 hover:bg-arena-700 text-cream-50 text-xs font-bold">
+                    ${pol.photoImg ? t('polChange') : t('polUpload')}
+                    <input type="file" accept="image/*" class="hidden" onchange="handlePolaroidUpload(event)"/>
+                  </label>
+                  ${pol.photoImg ? `<button onclick="state.polaroid.photoImg=null; renderApp()" class="px-3 py-2.5 rounded-xl bg-red-100 text-red-700 text-xs font-bold">${t('polRemove')}</button>` : ''}
+                </div>
+                ${pol.photoImg ? `
+                  <div class="grid grid-cols-4 gap-1.5 pt-1">
+                    ${['original','vintage','bw','warm'].map(f => `
+                      <button onclick="state.polaroid.photoFilter='${f}'; renderApp()"
+                        class="py-1.5 rounded-lg text-[10px] font-bold border ${pol.photoFilter===f ? 'bg-arena-900 text-white border-arena-900' : 'bg-cream-50 text-arena-900 border-cream-200'}">${t('polFilters')[f]}</button>
+                    `).join('')}
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] font-bold text-arena-900/60"><span>${t('polZoom')}</span><span>${Math.round(pol.zoom*100)}%</span></div>
+                    <input type="range" min="1" max="1.6" step="0.05" value="${pol.zoom}" oninput="state.polaroid.zoom=+this.value; schedulePolaroidDraw()" class="w-full accent-hoop-500"/>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Orientamento -->
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="state.polaroid.orientation='portrait'; renderApp()" class="py-2 rounded-xl text-[11px] font-bold border ${pol.orientation==='portrait' ? 'bg-arena-900 text-white border-arena-900' : 'bg-cream-50 border-cream-200'}">📱 ${t('polVert')}</button>
+                <button onclick="state.polaroid.orientation='landscape'; renderApp()" class="py-2 rounded-xl text-[11px] font-bold border ${pol.orientation==='landscape' ? 'bg-arena-900 text-white border-arena-900' : 'bg-cream-50 border-cream-200'}">🖼️ ${t('polHoriz')}</button>
+              </div>
+
+              <!-- 3. 4 Temi da Collezione -->
+              <div class="space-y-2">
+                <label class="text-xs font-extrabold uppercase text-arena-900/70">${t('polStep3')}</label>
+                <div class="grid grid-cols-2 gap-2">
+                  ${POL_THEMES.map(th => `
+                    <button onclick="state.polaroid.theme='${th.id}'; renderApp()"
+                      class="flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all ${pol.theme===th.id ? 'bg-arena-900 text-cream-50 border-arena-900 shadow-sm' : 'bg-cream-50 text-arena-900 border-cream-200 hover:bg-cream-100'}">
+                      <span class="w-6 h-6 rounded-full shrink-0 border border-white/50 shadow-inner" style="background:${th.sw}"></span>
+                      <span class="text-xs font-bold truncate">${th.name}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- 4. Verdetto Ironico & Lingua -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-extrabold uppercase text-arena-900/70">${t('polStep4')}</label>
+                  ${renderLangSwitcher(false)}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="state.polaroid.verdictId='auto'; renderApp()"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-bold ${pol.verdictId==='auto' ? 'bg-hoop-500 text-white' : 'bg-cream-100 text-arena-900/75'}">${t('polAutoVerdict')}</button>
+                  ${VERDICTS.map(v => `
+                    <button onclick="state.polaroid.verdictId='${v.id}'; renderApp()"
+                      class="px-2.5 py-1 rounded-full text-[11px] font-bold ${pol.verdictId===v.id ? 'bg-hoop-500 text-white' : 'bg-cream-100 text-arena-900/75'}">${v.emoji} ${v[state.lang]}</button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Anteprima Canvas HD -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="bg-cream-200/60 rounded-3xl p-4 sm:p-6 border border-cream-200 flex items-center justify-center">
+                <canvas id="polaroid-canvas" class="max-w-full max-h-[75vh] w-auto h-auto rounded-2xl shadow-2xl"></canvas>
+              </div>
+              <div class="flex flex-wrap gap-3 justify-center">
+                <button onclick="downloadPolaroid()" class="px-6 py-3.5 rounded-2xl bg-arena-900 hover:bg-arena-700 text-cream-50 font-extrabold text-sm shadow-lg active:scale-95">${t('polDownload')}</button>
+                <button onclick="sharePolaroid()" class="px-6 py-3.5 rounded-2xl bg-hoop-500 hover:bg-hoop-700 text-white font-extrabold text-sm shadow-lg active:scale-95">${t('polShare')}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPolPickerBtns(list) {
+      return list.map(x => `
+        <button onclick="selectPolPlayer('${x.id}')"
+          class="text-left px-2.5 py-1.5 rounded-xl text-xs font-bold truncate border ${state.polaroid.playerId===x.id ? 'bg-arena-900 text-cream-50 border-arena-900' : 'bg-cream-50 text-arena-900 border-cream-200 hover:bg-cream-100'}">
+          ${x.name}
+        </button>
+      `).join('');
+    }
+    function updatePolaroidPicker() {
+      const box = document.getElementById('pol-picker-box');
+      if (!box) return;
+      const list = PLAYERS.filter(x => (x.name + ' ' + x.nickname).toLowerCase().includes(state.polaroid.pickerSearch.toLowerCase()));
+      box.innerHTML = renderPolPickerBtns(list);
+    }
+    function selectPolPlayer(id) {
+      state.polaroid.playerId = id;
+      state.polaroid.matchPct = 82 + (PLAYERS.findIndex(x=>x.id===id) % 17);
+      renderApp();
+    }
+    function randomPolaroidPlayer() {
+      const rnd = PLAYERS[Math.floor(Math.random() * PLAYERS.length)];
+      selectPolPlayer(rnd.id);
+      showToast(`🎲 ${rnd.name}!`);
+    }
+    function handlePolaroidUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => { state.polaroid.photoImg = img; renderApp(); };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    let drawTimer = null;
+    function schedulePolaroidDraw() {
+      clearTimeout(drawTimer);
+      drawTimer = setTimeout(() => { document.fonts.ready.then(drawPolaroidCanvas); }, 30);
+    }
+
+    function svgToImage(svgStr) {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = () => res(null);
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr.trim());
+      });
+    }
+
+    function resolveVerdict(p) {
+      if (state.polaroid.verdictId !== 'auto') return getVerdict(state.polaroid.verdictId);
+      if (p.category === 'bust') return getVerdict('draft');
+      if (p.category === 'cult') return getVerdict('tech');
+      return getVerdict('buzzer');
+    }
+
+    async function drawPolaroidCanvas() {
+      const canvas = document.getElementById('polaroid-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const pol = state.polaroid;
+      const pIdx = Math.max(0, PLAYERS.findIndex(x => x.id === pol.playerId));
+      const p = PLAYERS[pIdx] || PLAYERS[0];
+      const isLand = pol.orientation === 'landscape';
+      const W = isLand ? 1440 : 1080;
+      const H = isLand ? 1080 : 1350;
+      canvas.width = W; canvas.height = H;
+
+      const portraitImg = await svgToImage(buildPortraitSVG(p, 540));
+
+      const T = {
+        almanacco: { outer:'#EFE7D8', card:'#FFFDF8', ink:'#0F172A', muted:'#64748B', gold:'#B45309', accent:'#8C5A32', splitBg:'#E5D8C0', badge1:'#FDE68A', badge2:'#D4AF37', badgeInk:'#0F172A' },
+        notte:     { outer:'#090F1E', card:'#0F172A', ink:'#FAF6EE', muted:'#94A3B8', gold:'#E85D04', accent:'#D4AF37', splitBg:'#1E293B', badge1:'#E85D04', badge2:'#D4AF37', badgeInk:'#090F1E' },
+        pop:       { outer:'#FEF08A', card:'#FFFBEB', ink:'#0F172A', muted:'#334155', gold:'#E85D04', accent:'#1D4ED8', splitBg:'#FFEDD5', badge1:'#E85D04', badge2:'#1D4ED8', badgeInk:'#FFFFFF' },
+        film:      { outer:'#1C1917', card:'#FAF6EE', ink:'#1C1917', muted:'#57534E', gold:'#E85D04', accent:'#B45309', splitBg:'#292524', badge1:'#F59E0B', badge2:'#E85D04', badgeInk:'#1C1917' }
+      }[pol.theme];
+
+      // 1. Sfondo esterno
+      ctx.fillStyle = T.outer;
+      ctx.fillRect(0, 0, W, H);
+
+      if (pol.theme === 'notte') {
+        const g1 = ctx.createRadialGradient(W*0.2, 0, 20, W*0.2, 0, W*0.7);
+        g1.addColorStop(0, 'rgba(232,93,4,0.34)'); g1.addColorStop(1, 'transparent');
+        ctx.fillStyle = g1; ctx.fillRect(0,0,W,H);
+        const g2 = ctx.createRadialGradient(W*0.8, 0, 20, W*0.8, 0, W*0.7);
+        g2.addColorStop(0, 'rgba(212,175,55,0.26)'); g2.addColorStop(1, 'transparent');
+        ctx.fillStyle = g2; ctx.fillRect(0,0,W,H);
+      } else if (pol.theme === 'pop') {
+        ctx.fillStyle = 'rgba(29,78,216,0.14)';
+        for (let x=20; x<W; x+=34) for (let y=20; y<H; y+=34) {
+          ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fill();
+        }
+      } else if (pol.theme === 'film') {
+        ctx.fillStyle = '#FAF6EE';
+        for (let y=36; y<H-36; y+=56) {
+          ctx.beginPath(); ctx.roundRect(14, y, 22, 30, 5); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(W-36, y, 22, 30, 5); ctx.fill();
+        }
+      }
+
+      // 2. Card Polaroid con ombra
+      const padX = pol.theme === 'film' ? 54 : 44, padY = 44;
+      const cW = W - padX*2, cH = H - padY*2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.24)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+      ctx.fillStyle = T.card;
+      ctx.beginPath(); ctx.roundRect(padX, padY, cW, cH, 24); ctx.fill();
+      ctx.restore();
+
+      if (pol.theme === 'almanacco') {
+        ctx.strokeStyle = 'rgba(212,175,55,0.6)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(padX+14, padY+14, cW-28, cH-28, 16); ctx.stroke();
+      } else if (pol.theme === 'pop') {
+        ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.roundRect(padX, padY, cW, cH, 24); ctx.stroke();
+      }
+
+      // Header seriale da collezione
+      const serial = `#${String(pIdx+1).padStart(3,'0')}/080  •  PARQUET MATCH`;
+      ctx.fillStyle = T.muted;
+      ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(pol.theme === 'film' ? `35MM ARENA • ${serial}` : serial, padX+42, padY+52);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.gold;
+      ctx.fillText(`🏀 ${p.region.toUpperCase()} • #${p.number}`, padX+cW-42, padY+52);
+
+      // 3. FINESTRA DOPPIO RITRATTO (SOLO FOTO UTENTE + RITRATTO SVG HD CESTISTA)
+      const fX = padX + 42, fY = padY + 74;
+      const fW = cW - 84, fH = isLand ? 540 : 620;
+      const gap = 14, halfW = (fW - gap) / 2;
+
+      // Sinistra: Foto Utente (o iniziali)
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(fX, fY, halfW, fH, 18); ctx.clip();
+      if (pol.photoImg) {
+        const img = pol.photoImg;
+        if (pol.photoFilter === 'bw') ctx.filter = 'grayscale(100%) contrast(1.14)';
+        else if (pol.photoFilter === 'vintage') ctx.filter = 'sepia(42%) contrast(0.95) brightness(1.04)';
+        else if (pol.photoFilter === 'warm') ctx.filter = 'sepia(22%) saturate(1.25) contrast(1.06)';
+        const sc = Math.max(halfW / img.width, fH / img.height) * pol.zoom;
+        const dw = img.width * sc, dh = img.height * sc;
+        ctx.drawImage(img, fX + (halfW - dw)/2, fY + (fH - dh)/2, dw, dh);
+        ctx.filter = 'none';
+      } else {
+        const ug = ctx.createLinearGradient(fX, fY, fX+halfW, fY+fH);
+        ug.addColorStop(0, T.splitBg); ug.addColorStop(1, T.accent);
+        ctx.fillStyle = ug; ctx.fillRect(fX, fY, halfW, fH);
+        const init = (pol.userName.trim() || 'TU').slice(0,2).toUpperCase();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath(); ctx.arc(fX+halfW/2, fY+fH/2 - 14, 92, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 76px "Fraunces", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(init, fX+halfW/2, fY+fH/2 + 12);
+        ctx.font = '800 16px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(t('polYourPhoto'), fX+halfW/2, fY+fH - 36);
+      }
+      ctx.restore();
+
+      // Destra: Ritratto SVG HD Cestista
+      const rX = fX + halfW + gap;
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(rX, fY, halfW, fH, 18); ctx.clip();
+      const pg = ctx.createLinearGradient(rX, fY, rX+halfW, fY+fH);
+      pg.addColorStop(0, p.colors.primary); pg.addColorStop(1, T.outer);
+      ctx.fillStyle = pg; ctx.fillRect(rX, fY, halfW, fH);
+      if (portraitImg) {
+        const sc = Math.max(halfW / portraitImg.width, fH / portraitImg.height);
+        const dw = portraitImg.width * sc, dh = portraitImg.height * sc;
+        ctx.drawImage(portraitImg, rX + (halfW - dw)/2, fY + (fH - dh)/2, dw, dh);
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(0,0,0,0.14)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(fX, fY, halfW, fH, 18); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(rX, fY, halfW, fH, 18); ctx.stroke();
+
+      // Bollino Circolare Certificato "MATCH XX%"
+      const bx = fX + fW/2, by = fY + fH/2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.32)'; ctx.shadowBlur = 22;
+      const bg = ctx.createLinearGradient(bx-64, by-64, bx+64, by+64);
+      bg.addColorStop(0, T.badge1); bg.addColorStop(1, T.badge2);
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(bx, by, 64, 0, Math.PI*2); ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = T.card; ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = T.badgeInk; ctx.textAlign = 'center';
+      ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(t('polMatchLbl'), bx, by - 10);
+      ctx.font = '800 36px "Fraunces", Georgia, serif';
+      ctx.fillText(`${pol.matchPct}%`, bx, by + 26);
+
+      // 4. AREA EDITORIALE INFERIORE
+      let ty = fY + fH + 54;
+      ctx.textAlign = 'left';
+
+      // Pillola categoria
+      const catText = t('catBadge')[p.category].toUpperCase();
+      ctx.font = '800 16px "Plus Jakarta Sans", sans-serif';
+      const cw = ctx.measureText(catText).width + 28;
+      ctx.fillStyle = T.gold;
+      ctx.beginPath(); ctx.roundRect(fX, ty - 24, cw, 34, 17); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(catText, fX + 14, ty - 1);
+
+      // Top 3 Tratti 6D
+      const dims = t('dims');
+      const pv = [p.traits.genio, p.traits.clutch, p.traits.follia, p.traits.fisico, p.traits.cuore, p.traits.show];
+      const top3 = pv.map((val, i) => ({ name: dims[i], val })).sort((a,b) => b.val - a.val).slice(0, 3);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.muted;
+      ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(top3.map(x => `${x.name} ${x.val}`).join('  •  '), fX + fW, ty - 2);
+
+      // Nome & Soprannome
+      ty += 56;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.ink;
+      ctx.font = '800 52px "Fraunces", Georgia, serif';
+      ctx.fillText(p.name, fX, ty);
+
+      ty += 34;
+      ctx.fillStyle = T.gold;
+      ctx.font = 'italic 600 25px "Fraunces", Georgia, serif';
+      ctx.fillText(`«${p.nickname}»  •  ${p.role} (${p.era})`, fX, ty);
+
+      // Verdetto Ironico + Firma a pennarello Caveat
+      ty += 56;
+      const vObj = resolveVerdict(p);
+      const userDisp = pol.userName.trim() || (state.lang === 'it' ? 'Tu' : 'You');
+      ctx.fillStyle = T.ink;
+      ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`${vObj.emoji} ${userDisp} ${vObj[state.lang]} ${p.name}`.slice(0, 62), fX, ty);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.accent;
+      ctx.font = '700 44px "Caveat", cursive';
+      ctx.fillText(`${userDisp} × ${p.name.split(' ').pop()}`, fX + fW, padY + cH - 34);
+
+      // Grana analogica sottile
+      ctx.fillStyle = 'rgba(0,0,0,0.025)';
+      for (let i=0; i<420; i++) ctx.fillRect(Math.random()*W, Math.random()*H, 2, 2);
+    }
+
+    function downloadPolaroid() {
+      const c = document.getElementById('polaroid-canvas');
+      if (!c) return;
+      const a = document.createElement('a');
+      a.download = `parquet-match-${state.polaroid.playerId}.png`;
+      a.href = c.toDataURL('image/png');
+      a.click();
+      showToast(state.lang==='it' ? 'Polaroid HD scaricata! 📸' : 'HD Polaroid downloaded! 📸');
+    }
+
+    async function sharePolaroid() {
+      const c = document.getElementById('polaroid-canvas');
+      if (!c) return;
+      try {
+        const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+        const file = new File([blob], 'parquet-match-polaroid.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: t('brand'), text: `${t('brand')} 🏀`, files: [file] });
+          return;
+        }
+      } catch (e) {}
+      downloadPolaroid();
+    }
+
+    // =========================================================================
+    // 10. AVVIO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChrome();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
