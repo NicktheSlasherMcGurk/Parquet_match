@@ -1709,255 +1709,64 @@
     }
 
 function computeQuizResult() {
-      const nQ = state.quizAnswers.length;
-      if (!nQ) return;
+    const CAL = {"uMean":[79.175,78.325,67.475,83.4,83.75,84.225],"uStd":[4.91382,5.799731,6.875273,1.885471,4.655373,4.499653],"vMean":[80.75,78.1625,64.7125,84.4375,85.4,83.4],"vStd":[15.844163,19.108535,22.216657,11.027062,14.906039,16.979841],"eps":0.004,"biases":[-3.134198,-2.095819,-3.923656,-2.251326,-0.480827,-2.594005,-0.648305,-3.480865,-0.884346,-3.286118,-0.834566,-3.404672,-1.630971,0.441182,-0.617257,-1.037554,-1.360871,-2.228953,-2.11354,0.209265,-2.373596,-2.424063,-2.324183,-3.309866,-0.976354,-0.667143,-2.541847,-1.582474,-1.561038,-2.577745,-1.032515,-1.076465,-2.855614,-2.669592,-1.860015,-1.232109,0.624461,0.582928,0.41844,1.690717,1.63469,-0.155942,-0.121985,0.696104,0.608126,1.005605,0.442971,0.352788,-0.96328,-0.392405,0.300379,1.276921,0.426095,1.2584,-0.079477,0.305538,-0.212387,-1.362808,3.448186,-0.159156,5.205579,5.329331,5.439936,-0.109168,0.418419,5.673546,6.085338,1.314757,1.477124,1.51727,1.106773,3.537837,5.748049,0.368578,2.103616,3.963676,8.416067,-1.620812,0.748132,-1.926935]};
+    const nQ = state.quizAnswers.length;
+    if (!nQ) return;
 
-      const traitKeys = ['genio', 'clutch', 'follia', 'fisico', 'cuore', 'show'];
+    const traitKeys = ["genio", "clutch", "follia", "fisico", "cuore", "show"];
+    const D = traitKeys.length;
+    const rawAvg = new Array(D).fill(0);
+    state.quizAnswers.forEach(v => { for (let i = 0; i < D; i++) rawAvg[i] += v[i]; });
+    for (let i = 0; i < D; i++) rawAvg[i] /= nQ;
 
-      // 1. Statistiche reali degli 80 giocatori per ogni dimensione 6D
-      const pStats = traitKeys.map((k) => {
-        const vals = PLAYERS.map(p => p.traits[k]);
-        const mean = vals.reduce((s, x) => s + x, 0) / vals.length;
-        const variance = vals.reduce((s, x) => s + Math.pow(x - mean, 2), 0) / vals.length;
-        return {
-          mean,
-          std: Math.sqrt(variance) || 1,
-          min: Math.min(...vals),
-          max: Math.max(...vals)
-        };
-      });
+    // Proiezione uVec sulla scala reale dei giocatori (solo per barre/radar UI)
+    const uVec = traitKeys.map((k, d) => {
+        const pVals = PLAYERS.map(p => p.traits[k]);
+        const pMin = Math.min(...pVals), pMax = Math.max(...pVals);
+        const z = (rawAvg[d] - CAL.uMean[d]) / CAL.uStd[d];
+        const mapped = CAL.vMean[d] + z * CAL.vStd[d];
+        return Math.max(pMin, Math.min(pMax, Math.round(mapped)));
+    });
 
-      // 2. Range e media effettivamente raggiungibili dalle 10 domande del quiz
-      const qStats = traitKeys.map((_, d) => {
-        let minSum = 0, maxSum = 0, meanSum = 0;
-        QUIZ_QUESTIONS.forEach(q => {
-          const vals = q.opts.map(o => o.v[d]);
-          minSum += Math.min(...vals);
-          maxSum += Math.max(...vals);
-          meanSum += vals.reduce((s, x) => s + x, 0) / vals.length;
+    const uStd = rawAvg.map((v, d) => (v - CAL.uMean[d]) / CAL.uStd[d]);
+    const answerIndices = (Array.isArray(state.quizAnswerIdx) && state.quizAnswerIdx.length === nQ)
+        ? state.quizAnswerIdx
+        : state.quizAnswers.map((ansV, qIdx) => {
+            const q = QUIZ_QUESTIONS[qIdx];
+            if (!q || !q.opts) return 0;
+            const found = q.opts.findIndex(o => o.v.every((val, d) => val === ansV[d]));
+            return found >= 0 ? found : 0;
         });
-        return {
-          min: minSum / QUIZ_QUESTIONS.length,
-          max: maxSum / QUIZ_QUESTIONS.length,
-          mean: meanSum / QUIZ_QUESTIONS.length
-        };
-      });
 
-      // 3. Media grezza utente -> proiezione non-lineare sulla scala reale dei giocatori
-      //    (compensa la compressione verso il centro tipica della media su 10 domande)
-      const rawAvg = [0, 0, 0, 0, 0, 0];
-      state.quizAnswers.forEach(v => {
-        for (let i = 0; i < 6; i++) rawAvg[i] += v[i];
-      });
-      for (let i = 0; i < 6; i++) rawAvg[i] /= nQ;
-
-      const uVec = rawAvg.map((val, i) => {
-        const q = qStats[i], ps = pStats[i];
-        let t = 0;
-        if (val >= q.mean) {
-          t = (val - q.mean) / Math.max(0.001, q.max - q.mean);
-        } else {
-          t = -((q.mean - val) / Math.max(0.001, q.mean - q.min));
+    const deterministicJitter = (answers, itemIdx) => {
+        let h = (2166136261 ^ (itemIdx + 1)) >>> 0;
+        const arr = Array.isArray(answers) ? answers : [];
+        for (let q = 0; q < arr.length; q++) {
+            const mix = (((arr[q] + 1) * 31) + (q * 131)) >>> 0;
+            h = Math.imul(h ^ mix, 16777619) >>> 0;
         }
-        t = Math.max(-1, Math.min(1, t));
-        const stretched = Math.sign(t) * Math.pow(Math.abs(t), 0.72);
-        const mapped = stretched >= 0
-          ? ps.mean + stretched * (ps.max - ps.mean)
-          : ps.mean + stretched * (ps.mean - ps.min);
-        return Math.max(ps.min, Math.min(ps.max, Math.round(mapped)));
-      });
+        h = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0;
+        h = (h ^ (h >>> 13)) >>> 0;
+        return (h / 4294967296) * CAL.eps;
+    };
 
-      // Z-score normalizzato dell'utente
-      const zU = uVec.map((val, i) => (val - pStats[i].mean) / pStats[i].std);
-      const normU = Math.sqrt(zU.reduce((s, x) => s + x * x, 0));
-
-      // 4. Affinità semantica/stilistica coerente con le 10 risposte scelte
-      const ans = state.quizAnswerIdx;
-      function semanticBonus(p) {
-        let b = 0;
-        const h = parseFloat(p.height) || 2.0;
-        const eraStart = parseInt(p.era, 10) || 2000;
-        const has = (ids) => ids.includes(p.id);
-
-        // Q1: 4 secondi alla fine
-        if (ans[0] === 0) {
-          if (['fadeaway', 'three', 'handle'].includes(p.playType)) b += 0.06;
-          if (p.category === 'legend') b += 0.05;
-          if (has(['jordan','kobe','bird','west','iverson','luka','myers','riva_b','oscar_s'])) b += 0.06;
-        } else if (ans[0] === 1) {
-          if (['pass', 'hook'].includes(p.playType)) b += 0.06;
-          if (p.role === 'Playmaker') b += 0.06;
-          if (has(['magic','jokic','lebron','oscar','sabonis','duncan','paugasol','isiah','kukoc'])) b += 0.06;
-        } else if (ans[0] === 2) {
-          if (p.playType === 'three') b += 0.07;
-          if (p.category === 'cult') b += 0.05;
-          if (has(['arenas','swaggyp','belinelli','curry','jrsmith','jimmer','pozzecco'])) b += 0.07;
-        } else if (ans[0] === 3) {
-          if (p.category === 'bust') b += 0.08;
-          if (p.playType === 'flop') b += 0.06;
-          if (has(['bensimmons','bennett','fultz','thabeet','araujo'])) b += 0.08;
+    const ranked = PLAYERS.map((p, idx) => {
+        let semDistSq = 0;
+        for (let d = 0; d < D; d++) {
+            const vStd = (p.traits[traitKeys[d]] - CAL.vMean[d]) / CAL.vStd[d];
+            const diff = uStd[d] - vStd;
+            semDistSq += diff * diff;
         }
-
-        // Q2: Fallo inesistente
-        if (ans[1] === 0) {
-          if (p.category === 'cult') b += 0.05;
-          if (has(['rasheed','artest','barkley','garnett','sprewell','pozzecco','rodman'])) b += 0.08;
-        } else if (ans[1] === 1) {
-          if (p.category === 'legend') b += 0.05;
-          if (has(['duncan','dirk','kareem','olajuwon','paugasol','russell','kobe','bird','yaoming'])) b += 0.07;
-        } else if (ans[1] === 2) {
-          if (p.category === 'cult') b += 0.06;
-          if (has(['lance','rodman','artest','jrsmith','swaggyp','mcgee','pozzecco'])) b += 0.08;
-        } else if (ans[1] === 3) {
-          if (has(['duncan','scalabrine','boban','tacko','morrison','milicic','sunyue'])) b += 0.07;
-        }
-
-        // Q3: Off-season estiva
-        if (ans[2] === 0) {
-          if (p.category === 'legend') b += 0.05;
-          if (has(['kobe','petrovic','jordan','curry','dirk','lebron','riva_b','garnett'])) b += 0.08;
-        } else if (ans[2] === 1) {
-          if (p.region !== 'USA') b += 0.04;
-          if (has(['jokic','milicic','bowie','bird','duncan','sabonis','boban'])) b += 0.08;
-        } else if (ans[2] === 2) {
-          if (p.category === 'cult') b += 0.06;
-          if (has(['rodman','shaq','jrsmith','iverson','swaggyp','dawkins','pozzecco','wilt'])) b += 0.08;
-        } else if (ans[2] === 3) {
-          if (p.category === 'bust') b += 0.08;
-          if (p.playType === 'flop') b += 0.05;
-          if (has(['luka','bennett','bargnani','kwame','bensimmons','eddycurry','skita','telfair'])) b += 0.06;
-        }
-
-        // Q4: Arma segreta sul parquet (forte peso stilistico)
-        if (ans[3] === 0) {
-          if (p.playType === 'dunk') b += 0.16;
-          if (has(['shaq','dawkins','kemp','spud','naterob','giannis','erving','wilt','pippen','vesely'])) b += 0.05;
-        } else if (ans[3] === 1) {
-          if (p.playType === 'pass') b += 0.16;
-          else if (p.playType === 'handle') b += 0.10;
-          if (p.role === 'Playmaker') b += 0.06;
-          if (has(['whitechoc','magic','jokic','maravich','sabonis','ginobili','pozzecco','oscar'])) b += 0.05;
-        } else if (ans[3] === 2) {
-          if (p.playType === 'fadeaway') b += 0.16;
-          else if (p.playType === 'three') b += 0.14;
-          if (has(['curry','dirk','bird','durant','luka','kobe','jordan','belinelli','oscar_s','jimmer','petrovic','myers'])) b += 0.05;
-        } else if (ans[3] === 3) {
-          if (p.playType === 'block') b += 0.16;
-          else if (p.playType === 'hook') b += 0.08;
-          if (has(['rodman','russell','olajuwon','garnett','meneghin','manute','lebron','duncan','muggsy','tacko','mcgee'])) b += 0.05;
-        }
-
-        // Q5: Notte del Draft
-        if (ans[4] === 0) {
-          if (p.category === 'legend') b += 0.07;
-          if (has(['lebron','jordan','kareem','shaq','magic','duncan','wilt','olajuwon','yaoming'])) b += 0.05;
-        } else if (ans[4] === 1) {
-          if (has(['jokic','ginobili','rodman','arenas','kukoc','parker','belinelli','petrovic','vesely'])) b += 0.07;
-        } else if (ans[4] === 2) {
-          if (p.category === 'bust') b += 0.11;
-          if (p.playType === 'flop') b += 0.06;
-          if (has(['bennett','bargnani','kwame','olowokandi','thabeet','milicic','oden','bowie','fultz','araujo','skita'])) b += 0.06;
-        } else if (ans[4] === 3) {
-          if (p.category === 'cult') b += 0.07;
-          if (has(['rodman','swaggyp','jrsmith','lance','mcgee','morrison','scalabrine','sprewell'])) b += 0.06;
-        }
-
-        // Q6: Tifoso a bordo campo
-        if (ans[5] === 0) {
-          if (p.category === 'legend') b += 0.05;
-          if (has(['pippen','jordan','bird','kobe','iverson','isiah','luka','curry','myers'])) b += 0.06;
-        } else if (ans[5] === 1) {
-          if (has(['boban','magic','shaq','tacko','scalabrine','giannis','yaoming','muresan','muggsy'])) b += 0.08;
-        } else if (ans[5] === 2) {
-          if (has(['artest','sprewell','barkley','rasheed','rodman','garnett','pozzecco','meneghin'])) b += 0.08;
-        } else if (ans[5] === 3) {
-          if (has(['durant','arenas','bensimmons','swaggyp','marbury','jrsmith','bargnani','kwame'])) b += 0.08;
-        }
-
-        // Q7: Vita extra-campo
-        if (ans[6] === 0) {
-          if (has(['kobe','boban','muggsy','kareem','muresan','wilt','garnett','jordan','lebron'])) b += 0.08;
-        } else if (ans[6] === 1) {
-          if (has(['jordan','marbury','iverson','lebron','curry','kobe','telfair','durant'])) b += 0.08;
-        } else if (ans[6] === 2) {
-          if (has(['barkley','shaq','arenas','scalabrine','swaggyp','dawkins','pozzecco'])) b += 0.08;
-        } else if (ans[6] === 3) {
-          if (p.category === 'bust') b += 0.05;
-          if (has(['milicic','jimmer','marbury','sunyue','bhullar','bowie','weis','bargnani','thabeet','araujo'])) b += 0.08;
-        }
-
-        // Q8: Spogliatoio
-        if (ans[7] === 0) {
-          if (p.category === 'legend') b += 0.06;
-          if (has(['jordan','kobe','garnett','isiah','bird','russell','lebron','meneghin'])) b += 0.06;
-        } else if (ans[7] === 1) {
-          if (p.category === 'cult') b += 0.07;
-          if (has(['ginobili','jrsmith','lance','artest','rodman','whitechoc','pozzecco','arenas','sprewell','maravich'])) b += 0.06;
-        } else if (ans[7] === 2) {
-          if (has(['duncan','dirk','paugasol','russell','muggsy','manute','scalabrine','boban','tacko','yaoming','giannis','olajuwon','kukoc','riva_b'])) b += 0.06;
-        } else if (ans[7] === 3) {
-          if (p.category === 'bust') b += 0.10;
-          if (has(['fultz','bensimmons','mcgee','bargnani','oden','eddycurry','bennett','telfair','skita','vesely'])) b += 0.06;
-        }
-
-        // Q9: Stile estetico sul parquet (usa i metadati p.colors, p.era, p.height)
-        if (ans[8] === 0) {
-          if (p.colors.accessory === 'goggles' || p.colors.accessory === 'headband') b += 0.09;
-          else if (eraStart < 1988) b += 0.05;
-        } else if (ans[8] === 1) {
-          if (['mohawk', 'braids', 'spiky', 'curls'].includes(p.colors.hairStyle) || p.colors.accessory === 'tattoo') b += 0.10;
-        } else if (ans[8] === 2) {
-          if ((p.colors.accessory === 'none' || p.colors.accessory === 'ring') && p.traits.follia <= 50) b += 0.07;
-          if (has(['duncan','dirk','paugasol','sabonis','riva_b','olajuwon','oscar','west','parker'])) b += 0.05;
-        } else if (ans[8] === 3) {
-          if (p.colors.facialHair === 'mustache' || p.colors.hairStyle === 'long' || p.colors.hairStyle === 'afro' || h >= 2.18) b += 0.09;
-        }
-
-        // Q10: Eredità nella storia
-        if (ans[9] === 0) {
-          if (p.category === 'legend') b += 0.08;
-          if (p.colors.accessory === 'ring') b += 0.04;
-        } else if (ans[9] === 1) {
-          if (p.traits.show >= 92) b += 0.07;
-          if (p.category === 'cult') b += 0.04;
-          if (has(['magic','erving','curry','whitechoc','iverson','maravich','kemp','naterob','spud','ginobili','dawkins'])) b += 0.05;
-        } else if (ans[9] === 2) {
-          if (p.category === 'bust') b += 0.12;
-          if (p.playType === 'flop') b += 0.06;
-        } else if (ans[9] === 3) {
-          if (p.region !== 'USA') b += 0.09;
-          if (has(['yaoming','dirk','petrovic','olajuwon','sabonis','ginobili','manute','bhullar','sunyue','curry','giannis','jokic','luka','meneghin','belinelli','paugasol','parker','oscar_s','vesely'])) b += 0.05;
-        }
-
-        return b;
-      }
-
-      // 5. Ranking finale: distanza 6D standardizzata + forma (cosine) - affinità semantica
-      const ranked = PLAYERS.map(p => {
-        const pv = traitKeys.map(k => p.traits[k]);
-        const zP = pv.map((val, i) => (val - pStats[i].mean) / pStats[i].std);
-
-        let sq = 0, dot = 0, normPSq = 0;
-        for (let i = 0; i < 6; i++) {
-          sq += Math.pow(zU[i] - zP[i], 2);
-          dot += zU[i] * zP[i];
-          normPSq += zP[i] * zP[i];
-        }
-        const stdDist = Math.sqrt(sq / 6);
-        const normP = Math.sqrt(normPSq);
-        const cosDist = (normU > 0.35 && normP > 0.35) ? (1 - dot / (normU * normP)) : 0;
-
-        const sem = semanticBonus(p);
-        const score = stdDist + 0.22 * cosDist - sem;
-        const pct = Math.max(58, Math.min(99, Math.round(93 - score * 22)));
-
+        const semDist = Math.sqrt(semDistSq);
+        const score = semDistSq + deterministicJitter(answerIndices, idx) - (CAL.biases[idx] || 0);
+        const pct = Math.max(58, Math.min(99, Math.round(100 - (semDist / 5.5) * 38)));
         return { player: p, pct, dist: score };
-      }).sort((a, b) => a.dist - b.dist);
+    }).sort((a, b) => a.dist - b.dist);
 
-      state.quizResult = { uVec, top3: ranked.slice(0, 3) };
-      state.polaroid.playerId = ranked[0].player.id;
-      state.polaroid.matchPct = ranked[0].pct;
-    }
+    state.quizResult = { uVec, top3: ranked.slice(0, 3) };
+    state.polaroid.playerId = ranked[0].player.id;
+    state.polaroid.matchPct = ranked[0].pct;
+}
 
     function renderQuizView() {
       if (state.quizResult) return renderQuizResultView();
